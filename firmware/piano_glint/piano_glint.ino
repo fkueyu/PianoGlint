@@ -94,12 +94,30 @@ bool notifyMidi(uint16_t client, const uint8_t *packet, size_t length) {
     return buffer && ble_gatts_notify_custom(client, midi->getHandle(), buffer) == 0;
 }
 
+// The app sends note lengths as light cues, not as MIDI note-off. Keep the
+// velocity from the preceding note-on so a recorded audition keeps the same
+// dynamics as the app display instead of flattening every cue to 100.
+constexpr uint32_t appVelocityWindowMs = 30;
+uint8_t appNoteVelocity[128]{};
+uint32_t appNoteVelocityAt[128]{};
+
+uint8_t appCueVelocity(uint8_t note, uint32_t now) {
+    const uint32_t at = appNoteVelocityAt[note];
+    return at && now - at <= appVelocityWindowMs ? appNoteVelocity[note] : 100;
+}
+
+void clearAppVelocities() {
+    for (size_t i = 0; i < 128; ++i) appNoteVelocityAt[i] = 0;
+}
+
 void receiveAppMidi(BleMidiDecoder &input, const uint8_t *packet, size_t size) {
     const uint32_t now = millis();
     input.receive(packet, size,
         [now](const MidiMessage &message) {
             lastMidiActivity = now;
             if (playbackState == PlaybackState::Playing) appTookOver = true;
+            if ((message.status & 0xf0) == 0x90 && message.second)
+                appNoteVelocity[message.first] = message.second, appNoteVelocityAt[message.first] = now;
             monitor.add(MidiMonitor::Source::App, message, now);
             if (usbRouting == UsbRouting::Enabled)
                 enqueueMidi(toPiano, usbQueueStats, missingUsbReleases, message, now);
@@ -115,7 +133,7 @@ void receiveAppMidi(BleMidiDecoder &input, const uint8_t *packet, size_t size) {
             else {
                 const bool on = (command.code & 0x0f) != 0;
                 recorder.feed({uint8_t((on ? 0x90 : 0x80) | 15), command.note,
-                               uint8_t(on ? 100 : 0)}, now);
+                               uint8_t(on ? appCueVelocity(command.note, now) : 0)}, now);
             }
             enqueueLight({LightSource::Cue, {}, command, now});
         });
@@ -138,6 +156,7 @@ class ConnectionCallbacks : public BLEServerCallbacks {
         decoder.reset();
         resetSession = true;
         recorder.releaseChannel(15, millis());
+        clearAppVelocities();
         BLEDevice::startAdvertising();
         Serial0.println("BLE_DISCONNECTED");
     }
