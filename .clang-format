@@ -1,0 +1,13 @@
+# Firmware and host-test C++ style. Matches the existing code: four spaces,
+# 120 columns, attached braces. Run `clang-format -i <file>` on changed files.
+BasedOnStyle: Google
+Standard: c++17
+IndentWidth: 4
+ColumnLimit: 120
+AccessModifierOffset: -4
+DerivePointerAlignment: false
+PointerAlignment: Right
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+SortIncludes: Never

@@ -1,0 +1,40 @@
+import { createApp } from 'vue'
+import 'element-plus/es/components/alert/style/css'
+import 'element-plus/es/components/button/style/css'
+import 'element-plus/es/components/card/style/css'
+import 'element-plus/es/components/col/style/css'
+import 'element-plus/es/components/collapse/style/css'
+import 'element-plus/es/components/collapse-item/style/css'
+import 'element-plus/es/components/container/style/css'
+import 'element-plus/es/components/dialog/style/css'
+import 'element-plus/es/components/empty/style/css'
+import 'element-plus/es/components/form/style/css'
+import 'element-plus/es/components/form-item/style/css'
+import 'element-plus/es/components/input-number/style/css'
+import 'element-plus/es/components/link/style/css'
+import 'element-plus/es/components/row/style/css'
+import 'element-plus/es/components/select/style/css'
+import 'element-plus/es/components/skeleton/style/css'
+import 'element-plus/es/components/space/style/css'
+import 'element-plus/es/components/switch/style/css'
+import 'element-plus/es/components/tag/style/css'
+import 'element-plus/es/components/text/style/css'
+import 'element-plus/es/components/color-picker/style/css'
+import 'element-plus/es/components/radio-button/style/css'
+import 'element-plus/es/components/radio-group/style/css'
+import 'element-plus/es/components/slider/style/css'
+import favicon from './assets/favicon.png'
+import App from './App.vue'
+import { initThemeMode } from '../../shared/theme-mode.js'
+import '../../shared/theme.css'
+import '../../shared/mast.css'
+import './styles.css'
+
+const icon = document.createElement('link')
+icon.rel = 'icon'
+icon.type = 'image/png'
+icon.href = favicon
+document.head.append(icon)
+
+initThemeMode()
+createApp(App).mount('#app')

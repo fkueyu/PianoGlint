@@ -1,0 +1,26 @@
+# Shared pixel mapping cases. Both sides must agree: the firmware host test
+# (tests/firmware/piano_lights_test.cpp) runs them through PianoLights::position
+# and the control panel test (web/control-panel/tests/mapping.test.ts) runs them
+# through automaticPixel. This is a golden file: change values only together
+# with an intentional mapping change.
+#
+# columns: count start density reverse offsets note expected
+# offsets: comma separated threshold:amount pairs, "-" for none
+176 2 144 0 - 21 2
+176 2 144 0 - 55 70
+176 2 144 0 - 56 72
+176 2 144 0 - 60 80
+176 2 144 0 - 92 144
+176 2 144 0 - 93 146
+176 2 144 0 - 108 176
+176 2 144 0 55:1,92:2 21 2
+176 2 144 0 55:1,92:2 55 70
+176 2 144 0 55:1,92:2 56 71
+176 2 144 0 55:1,92:2 60 79
+176 2 144 0 55:1,92:2 92 143
+176 2 144 0 55:1,92:2 93 143
+176 2 144 0 55:1,92:2 108 173
+176 174 144 1 55:1,92:2 60 97
+176 5 144 0 - 60 83
+176 0 60 0 - 60 33
+176 3 100 0 40:4 60 53

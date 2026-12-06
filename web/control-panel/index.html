@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+<script>
+/* Resolve the UI language before the page renders; keep the key in sync with
+   web/shared/ui-language.js. */
+(function () {
+  try {
+    var key = 'pianoglint.lang', lang = localStorage.getItem(key);
+    if (lang !== 'zh' && lang !== 'en') {
+      var tags = [navigator.language].concat(navigator.languages || []);
+      lang = 'zh';
+      for (var i = 0; i < tags.length; ++i) {
+        var tag = String(tags[i] || '').toLowerCase();
+        if (tag.indexOf('zh') === 0) { lang = 'zh'; break; }
+        if (tag.indexOf('en') === 0) { lang = 'en'; break; }
+      }
+    }
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.lang = lang;
+  } catch (error) {}
+  setTimeout(function () {
+    document.documentElement.dataset.i18nReady = '1';
+  }, 3000);
+})();
+</script>
+
+<script>
+/* Resolve the stored theme before the stylesheets paint; keep this in sync
+   with web/shared/theme-mode.js. */
+(function () {
+  try {
+    var key = 'pianoglint.theme', mode = localStorage.getItem(key);
+    if (mode !== 'light' && mode !== 'dark') mode = 'system';
+    var dark = mode === 'dark' || (mode === 'system' && window.matchMedia &&
+      matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.themeMode = mode;
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = dark ? 'dark' : 'light';
+  } catch (error) {}
+})();
+</script>
+  <title>PianoGlint</title>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

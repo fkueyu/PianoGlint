@@ -1,0 +1,110 @@
+/* Shared by the Vue control panel and the embedded S3 management page. */
+:root {
+  color-scheme: light;
+  --pgl-canvas: #f7f8fa;
+  --pgl-surface: #ffffff;
+  --pgl-inset: #f1f3f6;
+  --pgl-divider: #e4e8ed;
+  --pgl-control-border: #cdd5de;
+  --pgl-ink: #1a212a;
+  --pgl-text: #394453;
+  --pgl-muted: #576474;
+  --pgl-disabled: #687687;
+  --pgl-action: #304b63;
+  --pgl-action-hover: #3e5c77;
+  --pgl-action-active: #253c51;
+  --pgl-on-action: #ffffff;
+  --pgl-on-danger: #ffffff;
+  --pgl-accent: #4c6d89;
+  --pgl-accent-outline: #bccbda;
+  --pgl-accent-fill: #eaf0f6;
+  --pgl-success: #286047;
+  --pgl-success-fill: #eaf3ee;
+  --pgl-attention: #845620;
+  --pgl-attention-fill: #faf2e6;
+  --pgl-danger: #a03748;
+  --pgl-danger-fill: #fcf0f2;
+  --pgl-danger-border: #e1bfc4;
+  /* Type scale: one step per role, shared by both front-ends. */
+  --pgl-text-xs: 12px;
+  --pgl-text-sm: 13px;
+  --pgl-text-body: 14px;
+  --pgl-text-base: 15px;
+  --pgl-text-md: 16px;
+  --pgl-text-lg: 20px;
+  --pgl-text-xl: clamp(25px, 3vw, 34px);
+  --pgl-leading-display: 1.3;
+  --pgl-leading-snug: 1.4;
+  --pgl-leading-base: 1.55;
+  --pgl-font-stack: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* Spacing on a 4 px base; the semantic gaps below alias the common steps. */
+  --pgl-brand-size: 22px;
+  --pgl-brand-logo: 26px;
+  --pgl-nav-active-bg: var(--pgl-ink);
+  --pgl-nav-active-fg: #ffffff;
+  --pgl-space-1: 4px;
+  --pgl-space-2: 8px;
+  --pgl-space-3: 12px;
+  --pgl-space-4: 16px;
+  --pgl-space-5: 24px;
+  --pgl-space-6: 32px;
+  --pgl-radius-sm: 6px;
+  --pgl-radius-md: 8px;
+  --pgl-radius-lg: 12px;
+  --pgl-radius-pill: 999px;
+  --pgl-control-height: 36px;
+  --pgl-heading-top: var(--pgl-space-5);
+  --pgl-action-height: 44px;
+  --pgl-hint-gap: 6px;
+  --pgl-action-gap: var(--pgl-space-3);
+  --pgl-section-gap: var(--pgl-space-4);
+  /* Page shell and card rhythm, shared by both front-ends. */
+  --pgl-sidebar-width: 232px;
+  --pgl-page-width: 1140px;
+  --pgl-page-content: 1076px;
+  --pgl-page-gutter: clamp(16px, 3vw, 32px);
+  --pgl-card-padding: 20px;
+  --pgl-card-gap: 16px;
+  --pgl-button-gutter: 15px;
+}
+
+@media (max-width: 680px), (any-pointer: coarse) {
+  :root { --pgl-control-height: var(--pgl-action-height) }
+}
+@media (max-width: 680px) {
+  :root { --pgl-heading-top: var(--pgl-space-4) }
+}
+
+/* Night practice: the same token names, darker surfaces. Both front-ends read
+   these tokens, so no component needs a dark-specific rule. The resolved theme
+   is set on <html data-theme> by the inline boot script and theme-mode.js. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --pgl-nav-active-bg: #2b3947;
+  --pgl-nav-active-fg: #f3f7fb;
+  --pgl-canvas: #11161c;
+  --pgl-surface: #171e26;
+  --pgl-inset: #1e2630;
+  --pgl-divider: #27313c;
+  --pgl-control-border: #36424f;
+  --pgl-ink: #eef2f6;
+  --pgl-text: #cfd8e2;
+  --pgl-muted: #9aa7b5;
+  --pgl-disabled: #7c8896;
+  --pgl-action: #7fa3c2;
+  --pgl-action-hover: #93b6d2;
+  --pgl-action-active: #6a8dab;
+  --pgl-on-action: #11161c;
+  --pgl-on-danger: #2b1a1f;
+  --pgl-accent: #8fb2cd;
+  --pgl-accent-outline: #33475a;
+  --pgl-accent-fill: #1b2836;
+  --pgl-success: #7fc3a2;
+  --pgl-success-fill: #16241d;
+  --pgl-attention: #e0b071;
+  --pgl-attention-fill: #2a2113;
+  --pgl-danger: #ef8fa1;
+  --pgl-danger-fill: #2b1a1f;
+  --pgl-danger-border: #5a2f37;
+}
+

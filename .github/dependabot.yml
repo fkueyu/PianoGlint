@@ -1,0 +1,10 @@
+# Keep the web toolchain current. The ESP32 core and library pins live in
+# docs/development.md and are upgraded by hand (they change the firmware build),
+# so they are not managed here. This repository has no GitHub Actions workflows.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web/control-panel
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5

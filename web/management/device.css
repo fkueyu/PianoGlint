@@ -1,0 +1,394 @@
+.device-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+/* .panel + .panel is a stacked-page margin; inside this grid the gap already
+   separates the two cards. Reset it or the right card starts 16 px lower. */
+.device-overview > .panel + .panel {
+  margin-top: 0;
+}
+
+.device-page .device-card > p {
+  font-size: var(--pgl-text-sm);
+  line-height: 1.55;
+}
+
+.device-facts {
+  margin: 13px 0;
+  padding: 8px 10px;
+  border-radius: var(--pgl-radius-sm);
+  background: var(--inset);
+  font-size: var(--pgl-text-sm);
+}
+
+.device-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.device-facts > div + div {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.device-facts dt {
+  color: var(--muted);
+}
+
+.device-facts dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.device-disclosure {
+  margin-top: 14px;
+  padding-top: 11px;
+}
+
+.device-page > .device-disclosure {
+  margin-top: 16px;
+  padding: var(--pgl-card-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--pgl-radius-md);
+  background: var(--surface);
+}
+
+.device-page > .device-disclosure > summary,
+.device-page .device-disclosure > summary {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.device-page .device-disclosure[open] > summary {
+  margin-bottom: var(--pgl-space-3);
+}
+
+.device-restore > .btn {
+  margin-top: 8px;
+}
+
+.device-library-backup {
+  margin-top: 16px;
+}
+
+.device-library-backup .hint:not(:empty) {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+#libraryBackupStatus[data-state="error"] {
+  color: var(--danger);
+}
+
+.firmware-version {
+  margin-inline-start: 6px;
+  color: var(--muted);
+  font-size: var(--pgl-text-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.firmware-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 264px), 1fr));
+  gap: var(--pgl-space-3);
+  margin: var(--pgl-action-gap) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: firmware-step;
+}
+
+.firmware-steps > li {
+  counter-increment: firmware-step;
+  padding: 12px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--pgl-radius-md);
+}
+
+.firmware-steps > [aria-current="step"] {
+  border-color: var(--accent);
+  background: var(--inset);
+}
+
+.firmware-steps h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.firmware-steps h3::before {
+  content: counter(firmware-step);
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  background: var(--inset);
+  font-size: var(--pgl-text-xs);
+}
+
+.firmware-steps [aria-current="step"] h3::before {
+  color: var(--pgl-on-action);
+  background: var(--accent);
+}
+
+.firmware-file-actions {
+  margin: 0;
+}
+
+#firmwareFileInfo {
+  margin-top: var(--pgl-hint-gap);
+  overflow-wrap: anywhere;
+}
+
+#firmwareFileInfo:empty {
+  display: none;
+}
+
+#firmwareStatus {
+  max-width: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--inset);
+}
+
+#firmwareStatus[data-state="error"] {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.device-diagnostic-body {
+  display: grid;
+  gap: 14px;
+}
+
+.device-metrics {
+  margin-top: 0;
+}
+
+.device-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+  margin-top: 8px;
+}
+
+.device-info > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--pgl-text-sm);
+}
+
+.device-info span {
+  color: var(--muted);
+}
+
+.device-info strong {
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.monitor-section {
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.device-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  font-size: var(--pgl-text-sm);
+  min-height: var(--control-height);
+}
+
+.device-switch input {
+  margin: 0;
+}
+
+.device-page > .device-disclosure.device-danger {
+  border-color: var(--pgl-danger-border);
+  background: var(--pgl-danger-fill);
+}
+
+.device-page > .device-disclosure.device-danger > summary {
+  color: var(--danger);
+}
+
+@container (max-width: 680px) {
+  .device-overview,
+  .device-info {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+.firmware-transfer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--pgl-space-1) var(--pgl-space-2);
+  align-items: center;
+  margin-top: var(--pgl-space-3);
+  color: var(--muted);
+  font-size: var(--pgl-text-sm);
+}
+
+.firmware-transfer progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--pgl-action);
+}
+
+#firmwarePercent { font-variant-numeric: tabular-nums; font-weight: 600 }
+
+#firmwareStatus[data-state="restarting"] {
+  color: var(--good);
+  border-color: var(--good);
+}
+
+@media (max-width: 420px) {
+  .firmware-file-actions .btn { padding-inline: var(--pgl-space-2) }
+}
+
+/* Onboard status LED palette: one row per device state. */
+.led-card .panelhead {
+  margin-bottom: 14px;
+}
+
+.led-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--pgl-text-sm);
+  color: var(--muted);
+}
+
+.led-now-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.led-now-dot.hollow {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.led-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.led-toolbar .btn {
+  margin-left: auto;
+}
+
+.led-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.led-field label {
+  font-size: var(--pgl-text-sm);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.led-field select {
+  min-width: 140px;
+}
+
+.led-field input[type=number] {
+  width: 76px;
+}
+
+.led-unit {
+  font-size: var(--pgl-text-sm);
+  color: var(--muted);
+}
+
+.led-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 10px;
+}
+
+.led-group {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.led-group-title {
+  margin: 0 0 2px;
+  font-size: var(--pgl-text-sm);
+  color: var(--muted);
+}
+
+.led-state {
+  display: grid;
+  grid-template-columns: 88px 56px minmax(116px, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.led-state-head span {
+  font-size: var(--pgl-text-sm);
+  color: var(--muted);
+}
+
+.led-state input[type=color] {
+  width: 100%;
+  height: var(--control-height);
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--inset);
+}
+
+.led-state input[type=color].is-off {
+  opacity: 0.35;
+}
+
+@media (max-width: 1180px) {
+  .led-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .led-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .led-toolbar .btn {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .led-state {
+    grid-template-columns: minmax(72px, 1fr) 52px minmax(96px, 128px);
+    gap: 8px;
+  }
+}

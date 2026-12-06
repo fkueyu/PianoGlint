@@ -1,0 +1,113 @@
+<section id="connections" class="connections" aria-labelledby="nav-connections" hidden>
+  <div class="connection-layout">
+    <section class="panel connection-card" aria-labelledby="piano-title">
+      <header class="panelhead">
+        <h2 id="piano-title">钢琴</h2>
+      </header>
+
+      <section class="connection-unit" id="pianoStateBox" aria-labelledby="usb-title">
+        <div class="connection-unit-head">
+          <h3 id="usb-title">USB 钢琴</h3>
+          <span id="pianoState" class="connection-status" role="status">读取中</span>
+        </div>
+        <p id="usbConnectionHelp" class="hint" role="status">正在检查 USB 连接…</p>
+        <div class="actions">
+          <button class="btn" id="pianoRetry" disabled hidden>重试 USB</button>
+          <button class="btn" id="pianoPause" disabled hidden>暂停转发</button>
+        </div>
+        <p id="pianoActionStatus" class="hint action-feedback" role="status"></p>
+        <details class="connection-disclosure">
+          <summary>接线与自动转发</summary>
+          <p class="hint">钢琴的 USB COMPUTER 口接 S3 的 USB 口。识别不到钢琴时，先检查 S3 的 USB 口是否有 VBUS 供电。COM 口用于调试。</p>
+          <button class="btn quiet" id="pianoForget" disabled>关闭自动转发</button>
+        </details>
+      </section>
+
+      <section class="connection-unit" id="ipadHelp" aria-labelledby="ipad-title">
+        <div class="connection-unit-head">
+          <h3 id="ipad-title">iPad 蓝牙 MIDI</h3>
+          <span id="appReady" class="connection-status" role="status">读取中</span>
+        </div>
+        <dl class="connection-data">
+          <div><dt>设备名称</dt><dd><code>PianoGlint</code></dd></div>
+        </dl>
+        <p id="ipadConnectionHelp" class="hint">在 App 的蓝牙 MIDI 列表中选择这个设备，就可以试听或跟弹。</p>
+      </section>
+
+      <section class="connection-unit connection-readiness" aria-labelledby="sessionTitle">
+        <h3 id="sessionTitle">准备练琴</h3>
+        <p id="sessionHelp" class="hint">正在读取设备状态…</p>
+        <label class="check"><input id="practiceFreeplay" type="checkbox" aria-describedby="practiceLampHint practiceLampStatus" disabled>自由演奏亮灯</label>
+        <p id="practiceLampHint" class="hint">正在读取灯光设置…</p>
+        <p id="practiceLampStatus" class="hint action-feedback" role="status"></p>
+      </section>
+    </section>
+
+    <div class="connection-side">
+      <section class="panel connection-card" aria-labelledby="led-title">
+        <header class="panelhead">
+          <h2 id="led-title">灯带</h2>
+          <span id="ledReady" class="connection-status" role="status">读取中</span>
+        </header>
+        <p id="lightSummary" class="hint">等待设备响应…</p>
+        <p id="ledConnectionHelp" class="hint">软件无法回读灯带是否通电，到「灯位校准」用全键预览确认。</p>
+        <div class="actions"><a class="btn connection-link" href="/calibration">灯位校准</a></div>
+      </section>
+
+      <section class="panel connection-card" id="wifiStateBox" aria-labelledby="wifi-title">
+        <header class="panelhead">
+          <h2 id="wifi-title">家庭 Wi-Fi</h2>
+          <span id="wifiConnectionStatus" class="connection-status" role="status">读取中</span>
+        </header>
+        <p id="wifiState" class="hint action-feedback" role="status">用于在局域网内打开管理页，练琴时可选。</p>
+        <dl class="connection-data" id="wifiAddress" hidden>
+          <div>
+            <dt id="wifiAddressLabel">管理地址</dt>
+            <dd><a class="connection-address" id="wifiAddressLink" target="_blank" rel="noopener"></a></dd>
+          </div>
+          <div id="wifiHostRow" hidden>
+            <dt>固定地址</dt>
+            <dd><a class="connection-address" id="wifiHostLink" target="_blank" rel="noopener"></a></dd>
+          </div>
+        </dl>
+        <figure class="wifi-qr" id="wifiQr" hidden>
+          <div class="wifi-qr-image" id="wifiQrImage" role="img"></div>
+          <figcaption>用另一台设备扫描，即可打开管理页。</figcaption>
+        </figure>
+        <p id="wifiTransition" class="hint" hidden></p>
+        <details id="wifiSettings" class="connection-disclosure">
+          <summary id="wifiSettingsLabel">设置 Wi-Fi</summary>
+          <form id="wifiForm" class="connection-form">
+            <div class="wifi-search">
+              <button class="btn" type="button" id="wifiScan" disabled>搜索网络</button>
+              <p class="hint">支持 2.4 GHz 网络，也可手动填写。</p>
+            </div>
+            <p id="wifiScanStatus" class="hint action-feedback" role="status" hidden></p>
+            <div class="field" id="wifiChoices" hidden>
+              <label for="wifiNetworks">附近的网络</label>
+              <select id="wifiNetworks"><option value="">请选择网络</option></select>
+            </div>
+            <div class="field">
+              <label for="wifiSsid">网络名称</label>
+              <input id="wifiSsid" type="text" required maxlength="32" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="wifiPassword">密码</label>
+              <input id="wifiPassword" type="password" maxlength="63" autocomplete="new-password" placeholder="开放网络可留空">
+            </div>
+            <label class="check"><input type="checkbox" id="wifiShowPassword">显示密码</label>
+            <div class="actions">
+              <button class="btn primary" type="submit" id="wifiConnect" disabled>连接并保存</button>
+              <button class="btn" type="button" id="wifiRetry" disabled hidden>重连已保存网络</button>
+              <button class="btn danger" type="button" id="wifiForget" disabled hidden>忘记网络</button>
+            </div>
+          </form>
+        </details>
+        <details class="connection-disclosure">
+          <summary>通过设备热点访问</summary>
+          <p class="hint">手机或电脑连接 <code>PianoGlint</code>，密码 <code>88888888</code>。连接后打开 <a class="connection-address" href="http://192.168.4.1/">192.168.4.1</a>。</p>
+        </details>
+      </section>
+    </div>
+  </div>
+</section>

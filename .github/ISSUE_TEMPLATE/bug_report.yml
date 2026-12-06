@@ -1,0 +1,61 @@
+name: Bug report / 问题报告
+description: Report firmware, web UI, or lighting problems / 报告固件、网页或灯效的异常行为
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please follow the acceptance steps in [Setup and wiring](../../docs/setup.en.md) first, and remove Wi-Fi credentials, personal recordings, and other private data before submitting.
+        请先按 [安装与接线](../../docs/setup.md) 的验收步骤排查，并在提交前移除 Wi-Fi 凭据、个人录音等隐私信息。
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version / 固件版本
+      description: Version shown on the device page, e.g. 20261125.026 / 设备页显示的版本号，例如 20261125.026
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / 问题范围
+      options:
+        - Lighting effects & LED mapping / 灯效与灯位
+        - Follow mode & practice / 跟弹与练习
+        - Song library & recording / 曲库与录音
+        - Connections (USB / Bluetooth / Wi-Fi) / 连接
+        - Web interface / 网页界面
+        - Firmware update / 固件更新
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware / 硬件
+      description: Board, strip, and piano, e.g. ESP32-S3 N16R8 / WS2815 12V 176 LEDs / Roland FP-90 / 开发板、灯带规格、钢琴型号
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1. Open ... / 打开 ...
+        2. Select ... / 选择 ...
+        3. Observe ... / 观察到 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior / 实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Serial log or diagnostics snapshot / 串口日志或排障快照
+      description: Remove private data before attaching. / 附加前请移除隐私信息。
