@@ -162,6 +162,22 @@
     <summary>固件更新 <span class="firmware-version" id="firmwareCurrentVersion"></span></summary>
     <p class="hint">A/B 双分区：更新写入备用槽，重启后切换；灯光设置和曲库保存在数据分区，不受影响。</p>
     <p class="hint" id="firmwareStatus" role="status">正在检查设备是否支持固件更新…</p>
+    <div class="firmware-online">
+      <div class="firmware-online-head">
+        <div>
+          <h3>在线更新</h3>
+          <p class="hint">从 ainx.ink 检查官方最新版本，下载完成后自动写入备用分区并重启。</p>
+        </div>
+        <button class="btn" id="firmwareCheck" type="button" disabled>检查更新</button>
+      </div>
+      <p class="hint" id="firmwareOnlineStatus" role="status">尚未检查在线更新。</p>
+      <div class="actions firmware-online-actions">
+        <button class="btn primary" id="firmwareOnlineInstall" type="button" hidden>更新到 <span id="firmwareLatest"></span></button>
+      </div>
+      <p class="hint">需要设备已连接可上网的 Wi-Fi。在线更新只安装官网清单中的 PianoGlint 应用固件；本地上传仍可用于离线恢复。</p>
+    </div>
+    <hr class="firmware-divider">
+    <h3 class="firmware-subhead">本地安装</h3>
     <ol class="firmware-steps">
       <li id="firmwareSelectStep" aria-current="step">
         <h3>选择固件</h3>

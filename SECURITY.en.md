@@ -15,3 +15,4 @@ We will respond as soon as possible after confirming the issue and document the 
 - Management pages use HTTP without TLS termination. Use the device only on a trusted LAN and do not expose it to the public internet.
 - The diagnostics snapshot exports runtime information such as Wi-Fi state and key counts, but **does not include** Wi-Fi SSID, address, password, or session tokens. Still review it before sharing.
 - Session tokens are issued by `/api/session`; writes require the `X-PGL-Token` header. OTA uploads additionally require a one-time ticket.
+- Online updates read the manifest and app image from `http://ainx.ink/pianoglint/firmware/` and verify the SHA-256 from the manifest. This channel has no TLS and no manifest signature; an attacker able to modify network traffic can replace both the manifest and the image. Use online updates only on a trusted network, or use local `.bin` upload instead.

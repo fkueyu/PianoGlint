@@ -229,6 +229,47 @@ const char *requestControl(const WebCommand &command) {
 
 
 
+bool startBleBridge() {
+    appConnected = false;
+    appMtu = 23;
+    subscriber = BLE_HS_CONN_HANDLE_NONE;
+    midi = nullptr;
+    BLEDevice::init("PianoGlint");
+    BLESecurity::setAuthenticationMode(true, false, false);
+    BLESecurity::setCapability(BLE_HS_IO_NO_INPUT_OUTPUT);
+    BLEDevice::setMTU(185);
+    auto *server = BLEDevice::createServer();
+    if (!server) {
+        Serial0.println("BLE_SERVER_FAILED");
+        return false;
+    }
+    server->setCallbacks(&connectionCallbacks);
+    auto *service = server->createService(serviceUuid);
+    if (!service) {
+        Serial0.println("BLE_SERVICE_FAILED");
+        return false;
+    }
+    midi = service->createCharacteristic(midiUuid,
+        BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE |
+        BLECharacteristic::PROPERTY_WRITE_NR | BLECharacteristic::PROPERTY_NOTIFY);
+    midi->setCallbacks(&midiCallbacks);
+    service->start();
+    auto *advertising = BLEDevice::getAdvertising();
+    advertising->addServiceUUID(serviceUuid);
+    advertising->setScanResponse(true);
+    const bool ready = advertising->start();
+    Serial0.println(ready ? "BRIDGE_ADVERTISING PianoGlint" : "BLE_ADVERTISING_FAILED");
+    return ready;
+}
+
+void stopBleBridge() {
+    appConnected = false;
+    appMtu = 23;
+    subscriber = BLE_HS_CONN_HANDLE_NONE;
+    midi = nullptr;
+    BLEDevice::deinit(true);
+}
+
 // --- Arduino entry points ---
 void setup() {
     Serial0.setTxBufferSize(512);
@@ -278,22 +319,7 @@ void setup() {
         Serial0.printf("USB_ERROR %s\n", usb.lastErrorName());
         lastError = "USB_HOST_START_ERR";
     }
-    BLEDevice::init("PianoGlint");
-    BLESecurity::setAuthenticationMode(true, false, false);
-    BLESecurity::setCapability(BLE_HS_IO_NO_INPUT_OUTPUT);
-    BLEDevice::setMTU(185);
-    auto *server = BLEDevice::createServer();
-    server->setCallbacks(&connectionCallbacks);
-    auto *service = server->createService(serviceUuid);
-    midi = service->createCharacteristic(midiUuid,
-        BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE |
-        BLECharacteristic::PROPERTY_WRITE_NR | BLECharacteristic::PROPERTY_NOTIFY);
-    midi->setCallbacks(&midiCallbacks);
-    service->start();
-    auto *advertising = BLEDevice::getAdvertising();
-    advertising->addServiceUUID(serviceUuid);
-    advertising->setScanResponse(true);
-    Serial0.println(advertising->start() ? "BRIDGE_ADVERTISING PianoGlint" : "BLE_ADVERTISING_FAILED");
+    startBleBridge();
     pianoLights.startAnimation(millis());
     startWebManagement();
 }

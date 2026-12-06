@@ -3,6 +3,8 @@
 #include "web_internal.h"
 
 #include "firmware_update_image.h"
+#include "firmware_version.h"
+#include "online_update.h"
 
 // The HTTP worker owns the single-use update ticket.
 struct FirmwareTicket {
@@ -46,6 +48,42 @@ esp_err_t firmwareUpdateStatus(httpd_req_t *request, const cJSON *body) {
   auto response = object();
   if (response) cJSON_AddBoolToObject(response.get(), "ready", true);
   return jsonResponse(request, std::move(response));
+}
+
+
+esp_err_t checkFirmwareUpdate(httpd_req_t *request, const cJSON *body) {
+  if (size(body)) return errorResponse(request, "400 Bad Request", "请求参数无效");
+  OnlineFirmwareInfo info;
+  if (const char *error = fetchOnlineFirmware(info))
+    return errorResponse(request, "502 Bad Gateway", error);
+  auto response = object();
+  if (!response || !cJSON_AddStringToObject(response.get(), "current", pianoGlintVersion) ||
+      !cJSON_AddStringToObject(response.get(), "latest", info.version) ||
+      !cJSON_AddBoolToObject(response.get(), "up_to_date", strcmp(info.version, pianoGlintVersion) <= 0) ||
+      !cJSON_AddNumberToObject(response.get(), "size", info.size) ||
+      !cJSON_AddStringToObject(response.get(), "sha256", info.sha256))
+    return errorResponse(request, "503 Service Unavailable", memoryError);
+  return jsonResponse(request, std::move(response));
+}
+
+esp_err_t startFirmwareUpdate(httpd_req_t *request, const cJSON *body) {
+  if (size(body)) return errorResponse(request, "400 Bad Request", "请求参数无效");
+  if (performanceBusy()) return errorResponse(request, "409 Conflict", "请先停止录音、曲目播放或跟弹");
+  if (hooks.firmwareUpdateIndicator) {
+    if (const char *error = hooks.firmwareUpdateIndicator({FirmwareUpdateStage::Starting, 0, 0}))
+      return errorResponse(request, "503 Service Unavailable", error);
+  }
+  const char *error = installOnlineFirmware(performanceBusy, hooks.firmwareUpdateIndicator);
+  if (error) {
+    if (hooks.firmwareUpdateIndicator) hooks.firmwareUpdateIndicator({FirmwareUpdateStage::Idle});
+    return errorResponse(request, "400 Bad Request", error);
+  }
+  responseHeaders(request);
+  httpd_resp_set_type(request, "application/json; charset=utf-8");
+  httpd_resp_sendstr(request, R"({"restarting":true})");
+  delay(750);
+  ESP.restart();
+  return ESP_OK;
 }
 
 esp_err_t uploadFirmware(httpd_req_t *request, const char *host) {

@@ -124,7 +124,8 @@ $('export').onclick=()=>enqueue(async()=>{
 });
 $('diagnostics').onclick=()=>enqueue(async()=>{const snapshot=await api(endpoints.dashboard),w=snapshot.wifi||{},p=snapshot.piano||{};const d=snapshot.device,event=String(d.last_error||'').split(' ')[0],device={};for(const key of ['firmware','slot','piano','piano_ready','app','app_ready','busy','queue','dropped','errors','memory','native_memory','native_largest','mtu_piano','mtu_app','led_ready','app_notes','app_sent','piano_notifies','lamp_frames','led_frames','led_errors','wrong_notes','usb_queue_peak','ble_queue_peak','usb_wait_max_ms','ble_wait_max_ms','usb_queue_drop','ble_queue_drop','led_queue_drop','usb_release_drop','ble_release_drop','usb_send_fail','ble_send_fail','led_send_fail','usb_recoveries','stop_requests','silence_groups'])if(d[key]!==undefined)device[key]=d[key];device.error_event=/^[A-Z_]{1,48}$/.test(event)?event:event?'ERROR_RECORDED':'';const safe={version:1,captured_at:new Date().toISOString(),device,wifi:{state:w.state,connected:Boolean(w.ip),ap_active:w.ap_active,retry_in:w.retry_in},piano:{phase:p.phase,enabled:p.enabled,pending:p.pending},lights:config?{count:config.count,brightness:config.brightness,freeplay:config.freeplay,light_mode:config.light_mode,start:config.start,reverse:config.reverse,calibrated_keys:Object.keys(config.note_map||{}).length}:null};const url=URL.createObjectURL(new Blob([JSON.stringify(safe,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='pianoglint-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);notice(t('已导出排障快照，不含 Wi-Fi 名称、地址、密码或会话令牌。'));});
 let firmwareStage='idle',firmwareError='';
-function firmwareUpdating(){return firmwareStage!=='idle';}
+let onlineInfo=null,onlineChecking=false,onlineInstalling=false,onlineError='';
+function firmwareUpdating(){return firmwareStage!=='idle'||onlineChecking||onlineInstalling;}
 function syncFirmwareUpdate(){
  const available=Boolean(!sessionClosed&&reachable!==false);
  const busy=Boolean(lastState?.busy||recording&&recording.state!=='idle');
@@ -154,6 +155,7 @@ function syncFirmwareUpdate(){
   setText('firmwareStatus',firmwareError||message);
  }
  $('firmwareTransfer').hidden=firmwareStage!=='uploading'&&firmwareStage!=='verifying';
+ syncOnlineUpdate();
 }
 function firmwareUpdateStage(stage,message){
  firmwareStage=stage;
@@ -194,6 +196,50 @@ function uploadFirmwareFile(file,headers){
   xhr.send(file);
  });
 }
+
+function syncOnlineUpdate(){
+ const available=Boolean(!sessionClosed&&reachable!==false);
+ const onlineBusy=onlineChecking||onlineInstalling;
+ const localBusy=firmwareStage!=='idle';
+ $('firmwareCheck').disabled=onlineBusy||localBusy||!available;
+ const install=$('firmwareOnlineInstall');
+ install.hidden=!onlineInfo||onlineInfo.up_to_date||onlineBusy||localBusy;
+ if(onlineInfo?.latest)setText('firmwareLatest',onlineInfo.latest);
+ const status=$('firmwareOnlineStatus');
+ status.dataset.state=onlineError?'error':onlineInfo&&!onlineInfo.up_to_date?'available':'';
+ let message;
+ if(onlineError)message=onlineError;
+ else if(onlineChecking)message=t('正在检查官网最新版本…');
+ else if(onlineInstalling)message=t('正在下载并写入固件，灯带会显示进度；完成后设备自动重启。');
+ else if(!available)message=t('设备未连接可上网的 Wi-Fi，无法检查在线更新。');
+ else if(onlineInfo?.up_to_date)message=t('已是最新版本 ')+(onlineInfo.current||lastState?.firmware||'');
+ else if(onlineInfo)message=t('发现新版本 ')+onlineInfo.latest+t('，点击下方按钮更新。');
+ else message=t('尚未检查在线更新。');
+ setText('firmwareOnlineStatus',message);
+}
+$('firmwareCheck').onclick=async()=>{
+ if($('firmwareCheck').disabled)return;
+ onlineChecking=true;onlineError='';onlineInfo=null;syncOnlineUpdate();
+ try{
+  if(!token)token=(await api(endpoints.session)).token;
+  onlineInfo=await api(endpoints.firmwareCheck,{},false,30000);
+ }catch(e){onlineError=requestError(e);}
+ finally{onlineChecking=false;syncOnlineUpdate();}
+};
+$('firmwareOnlineInstall').onclick=async()=>{
+ if($('firmwareOnlineInstall').disabled||!onlineInfo||onlineInfo.up_to_date)return;
+ const unsaved=backendDirty||sceneDirty?t('重启后，未保存的设置会丢失。'):'';
+ if(!await confirmAction(t('在线更新固件？'),t('将下载并安装 ')+onlineInfo.latest+t('。更新期间请保持设备供电和 Wi-Fi 连接。')+unsaved,t('更新并重启')))return;
+ onlineInstalling=true;onlineError='';syncOnlineUpdate();clearTimeout(statusTimer);
+ try{
+  await api(endpoints.firmwareOnline,{},false,180000);
+  firmwareUpdateStage('restarting',t('固件校验通过，设备正在重启。重新连上设备 Wi-Fi 后，刷新本页查看版本。'));
+ }catch(e){
+  onlineError=requestError(e);
+ }finally{
+  onlineInstalling=false;syncOnlineUpdate();scheduleStatus();
+ }
+};
 $('firmwareChooseFile').onclick=()=>$('firmwareFile').click();
 $('firmwareFile').onchange=()=>{
  firmwareError='';

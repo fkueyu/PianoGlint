@@ -87,6 +87,8 @@ esp_err_t restoreLibrary(httpd_req_t *request, const char *host);
 esp_err_t uploadSong(httpd_req_t *request, const char *host);
 esp_err_t prepareFirmwareUpdate(httpd_req_t *request, const cJSON *body);
 esp_err_t firmwareUpdateStatus(httpd_req_t *request, const cJSON *body);
+esp_err_t checkFirmwareUpdate(httpd_req_t *request, const cJSON *body);
+esp_err_t startFirmwareUpdate(httpd_req_t *request, const cJSON *body);
 esp_err_t uploadFirmware(httpd_req_t *request, const char *host);
 
 // HTTP response plumbing shared by the route handlers.

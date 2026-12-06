@@ -392,3 +392,59 @@
     gap: 8px;
   }
 }
+
+/* Online firmware update sits above the local file workflow. */
+.firmware-online {
+  display: grid;
+  gap: var(--pgl-space-2);
+  margin-top: var(--pgl-action-gap);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--pgl-radius-md);
+  background: var(--inset);
+}
+
+.firmware-online-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pgl-space-3);
+}
+
+.firmware-online h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.firmware-online .hint {
+  margin: 0;
+}
+
+.firmware-online-actions {
+  margin: 0;
+}
+
+#firmwareOnlineStatus[data-state="available"] {
+  color: var(--good);
+}
+
+#firmwareOnlineStatus[data-state="error"] {
+  color: var(--danger);
+}
+
+.firmware-divider {
+  margin: var(--pgl-space-3) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.firmware-subhead {
+  margin: 0 0 var(--pgl-space-2);
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .firmware-online-head {
+    flex-direction: column;
+  }
+}

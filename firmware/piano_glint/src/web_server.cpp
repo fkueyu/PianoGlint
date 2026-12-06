@@ -303,6 +303,8 @@ esp_err_t postRequest(httpd_req_t *request, const char *path, const char *host) 
 
   if (strcmp(path, "/api/firmware/prepare") == 0) return prepareFirmwareUpdate(request, body.get());
   if (strcmp(path, "/api/firmware/status") == 0) return firmwareUpdateStatus(request, body.get());
+  if (strcmp(path, "/api/firmware/check") == 0) return checkFirmwareUpdate(request, body.get());
+  if (strcmp(path, "/api/firmware/online") == 0) return startFirmwareUpdate(request, body.get());
 
   if (pathMatches(path, {"/api/preview", "/api/save", "/api/revert", "/api/reset", "/api/import",
                          "/api/presets/store", "/api/presets/delete"})) {

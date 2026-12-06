@@ -5,6 +5,7 @@
 #include <esp_app_desc.h>
 #include <esp_image_format.h>
 #include <esp_ota_ops.h>
+#include <mbedtls/sha256.h>
 
 #include <algorithm>
 #include <array>
@@ -12,6 +13,28 @@
 #include "firmware_update_image.h"
 
 namespace {
+
+class Sha256 {
+  public:
+    Sha256() { mbedtls_sha256_init(&context_); }
+    ~Sha256() {
+        if (active_) mbedtls_sha256_free(&context_);
+    }
+    void start() {
+        mbedtls_sha256_starts(&context_, 0);
+        active_ = true;
+    }
+    void update(const uint8_t *bytes, size_t length) { mbedtls_sha256_update(&context_, bytes, length); }
+    void finish(uint8_t digest[32]) {
+        mbedtls_sha256_finish(&context_, digest);
+        mbedtls_sha256_free(&context_);
+        active_ = false;
+    }
+
+  private:
+    mbedtls_sha256_context context_{};
+    bool active_ = false;
+};
 
 // ESP-IDF puts this section directly after the standard application descriptor.
 // Arduino's default project name is shared with all other Arduino sketches.
@@ -43,7 +66,8 @@ size_t firmwareUpdateCapacity() {
 }
 
 const char *installS3Firmware(size_t size, int (*read)(void *, uint8_t *, size_t),
-                              void *context, bool (*busy)(), FirmwareUpdateIndicator indicator) {
+                              void *context, bool (*busy)(), FirmwareUpdateIndicator indicator,
+                              const char *expectedSha256) {
     const auto *partition = inactiveApp();
     if (!partition) return "设备没有可用的固件更新分区";
     if (size < firmwareImagePrefixSize || size > partition->size) return "固件文件大小无效";
@@ -58,6 +82,10 @@ const char *installS3Firmware(size_t size, int (*read)(void *, uint8_t *, size_t
     if (!validFirmwareImagePrefix(buffer.data(), received, size))
         return "请选择适用于 PianoGlint ESP32-S3 的应用固件 .bin";
     if (busy()) return "请先停止录音、曲目播放或跟弹";
+
+    Sha256 hash;
+    hash.start();
+    hash.update(buffer.data(), received);
 
     esp_ota_handle_t handle;
     if (esp_ota_begin(partition, OTA_WITH_SEQUENTIAL_WRITES, &handle) != ESP_OK)
@@ -81,6 +109,7 @@ const char *installS3Firmware(size_t size, int (*read)(void *, uint8_t *, size_t
             esp_ota_abort(handle);
             return "固件上传中断，请重新上传";
         }
+        hash.update(buffer.data(), count);
         received = count;
         if ((remaining & 0xffff) < buffer.size()) vTaskDelay(1);
     }
@@ -91,6 +120,13 @@ const char *installS3Firmware(size_t size, int (*read)(void *, uint8_t *, size_t
     esp_image_metadata_t image{};
     if (esp_image_get_metadata(&position, &image) != ESP_OK || image.image_len != size)
         return "固件文件长度与应用镜像不符";
+    if (expectedSha256) {
+        uint8_t digest[32];
+        hash.finish(digest);
+        char actual[65];
+        for (size_t i = 0; i < sizeof(digest); ++i) snprintf(actual + i * 2, 3, "%02x", digest[i]);
+        if (strcasecmp(actual, expectedSha256) != 0) return "固件校验失败，请重新下载发布包";
+    }
     if (busy()) return "请先停止录音、曲目播放或跟弹";
     if (esp_ota_set_boot_partition(partition) != ESP_OK) return "无法切换启动分区，请重试";
     if (indicator) indicator({FirmwareUpdateStage::Complete, size, size});

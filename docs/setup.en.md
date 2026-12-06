@@ -42,7 +42,16 @@ See the [Worldsemi WS2815 series documentation](https://www.world-semi.com/web/i
 
 ## Web firmware update
 
-After the first installation through the COM port, later updates can be installed from **Device & backup → Firmware update**.
+After the first installation through the COM port, later updates can be installed from **Device & backup → Firmware update**. When the device is online, it can check the official release directly; local `.bin` upload remains available.
+
+### Online update
+
+1. Make sure the device is connected to a Wi-Fi network with internet access, then open **Device & backup → Firmware update**.
+2. Click **Check for updates**; the device reads the official manifest and shows the latest version.
+3. If a newer version exists, click **Update now** and confirm. The device downloads the app image, verifies the manifest SHA-256, writes it to the inactive slot, and restarts.
+4. Reopen the management page and confirm the version. Online updates write only the application slot; lighting settings, Wi-Fi, and the library are preserved.
+
+### Local update
 
 1. Choose the `piano_glint-YYYYMMDD.NNN.bin` file from the project root. In Arduino IDE, use **Sketch → Export Compiled Binary** to obtain the `piano_glint.ino.bin` application image.
 2. Stop playback and recording, and save any pending settings. Open the device management page, choose the firmware file, click **Install and restart**, then confirm.

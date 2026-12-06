@@ -22,6 +22,7 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - Pulse lighting gains flicker strength; follow cues gain left/right hand marker colors shared by the waterfall, cues, and follow mode.
 - The light-settings contract moves to version 4 and adds `pulse_flicker`, `hand_left_color`, `hand_right_color`, `rainbow_palette`, `rainbow_scale`, and `rainbow_offset`; old settings and presets are backfilled.
 - Standby gains independent brightness from 5% to 100%, scaling only idle effects. The contract moves to version 5; old settings default to 100%.
+- The device page gains **Check for updates**: it reads the latest version from the official manifest, downloads the app image, verifies its SHA-256, and writes it to the inactive slot. Local `.bin` upload remains. The firmware directory is served through an HTTP exception and the device verifies the manifest SHA-256 (manifest signing is not implemented yet).
 - Lighting gains an independent **Background light** switch and **Background brightness** slider: off by default, white at 25%, with color and brightness kept while off. The contract moves to version 7; old settings and presets are backfilled with `background_enabled=false`.
 - Calibration markers are now aligned to key centers. Hovering a key or marker shows its LED index; shared LEDs, segment starts, and keys without an LED keep their color cues.
 - Firmware caches parsed default lighting settings instead of re-parsing the same JSON for every preview and save, reducing heap churn.

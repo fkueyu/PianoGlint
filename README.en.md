@@ -25,6 +25,7 @@ iPad / Sheet-music app  ←─ Bluetooth MIDI ─→  ESP32-S3  ←─ USB MIDI 
 - Separate colors and brightness for free play and follow cues. A pedal can rotate lighting presets.
 - Record, upload, download, and play standard MIDI files on the device. Inspect note distribution, select practice ranges, and back up or restore the whole library.
 - The web UI is bilingual (Chinese/English), with a language switch next to the theme control. The UI is embedded in the firmware and reachable through the device hotspot or the fixed address `pianoglint.local` on the local network.
+- The device page can check the official release and update online: it downloads the app image, verifies its SHA-256, and writes it to the inactive slot. Local `.bin` upload remains available.
 
 ## Quick start
 

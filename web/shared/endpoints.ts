@@ -8,6 +8,8 @@ export const endpoints = {
   controlClear: '/api/control/clear',
   controlStopsound: '/api/control/stop-sound',
   dashboard: '/api/dashboard',
+  firmwareCheck: '/api/firmware/check',
+  firmwareOnline: '/api/firmware/online',
   firmwarePrepare: '/api/firmware/prepare',
   firmwareStatus: '/api/firmware/status',
   firmwareUpload: '/api/firmware/upload',

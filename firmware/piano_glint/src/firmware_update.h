@@ -35,6 +35,9 @@ constexpr unsigned firmwareUpdateFrontLevel(FirmwareUpdateProgress progress, siz
 }
 
 size_t firmwareUpdateCapacity();
+// expectedSha256 is optional. When set, the image is hashed while it is read
+// and the boot partition is switched only if the digest matches.
 const char *installS3Firmware(size_t size, int (*read)(void *, uint8_t *, size_t),
-                              void *context, bool (*busy)(), FirmwareUpdateIndicator indicator);
+                              void *context, bool (*busy)(), FirmwareUpdateIndicator indicator,
+                              const char *expectedSha256 = nullptr);
 void finishFirmwareStartup(bool healthy);
