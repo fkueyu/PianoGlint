@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "element-plus": "2.13.7",
-    "vue": "3.5.33"
+    "vue": "3.5.46"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
