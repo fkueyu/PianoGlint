@@ -6,6 +6,9 @@
 
 PianoGlint is an open-source LED strip controller for digital pianos. It maps MIDI notes to the LEDs above the physical keys and provides free-play lighting, follow-mode cues, and MIDI recording/playback.
 
+- Product page: <https://ainx.ink/pianoglint/>
+- Web flasher and firmware downloads: <https://ainx.ink/pianoglint/flash/>
+
 ```text
 iPad / Sheet-music app  ←─ Bluetooth MIDI ─→  ESP32-S3  ←─ USB MIDI ─→  Digital piano
                                           │

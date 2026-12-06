@@ -6,6 +6,9 @@
 
 PianoGlint 是一个开源的数字钢琴灯带控制器。它把 MIDI 音符映射到实体琴键上方的灯珠，可用于自由演奏灯效、跟弹提示和 MIDI 录制回放。
 
+- 官网产品页：<https://ainx.ink/pianoglint/>
+- 在线刷写与固件下载：<https://ainx.ink/pianoglint/flash/>
+
 ```text
 iPad / 跟弹 App  ←─ 蓝牙 MIDI ─→  ESP32-S3  ←─ USB MIDI ─→  数字钢琴
                                   │
