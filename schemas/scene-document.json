@@ -1,0 +1,20 @@
+{
+  "$comment": "场景文档契约：唯一权威规格。固件解析/校验、管理页场景编辑器、/api/scenes 的请求与响应都必须与它一致；tools/check_scene_schema.py 负责检查。修改场景结构时先改这里，再让两处实现跟上。",
+  "version": 2,
+  "defaultGroup": "默认场景",
+  "maxGroups": 6,
+  "maxNamesPerGroup": 4,
+  "pedals": [0, 64, 66, 67],
+  "triggers": ["press", "release"],
+  "documentKeys": ["version", "selected", "groups"],
+  "groupKeys": ["name", "pedal", "names"],
+  "groupTriggerKey": "trigger",
+  "name": {
+    "maxCharacters": 20,
+    "maxBytes": 60
+  },
+  "http": {
+    "getScenesKeys": ["version", "selected", "groups", "names", "revision", "dirty", "max_groups", "pedal", "active"],
+    "postScenesRequestKeys": ["revision", "selected", "groups"]
+  }
+}

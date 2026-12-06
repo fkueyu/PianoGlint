@@ -1,0 +1,222 @@
+/* Page header brand block and status chip.
+   Shared by the Vue control panel and the embedded management page so the two
+   headers can never drift apart; both render the same markup:
+     .mast-brand > img.mast-logo + b, and a .mast-status chip. */
+.mast-brand { display: flex; align-items: center; gap: 9px; white-space: nowrap }
+.mast-logo { width: var(--pgl-brand-logo); height: var(--pgl-brand-logo); border-radius: var(--pgl-radius-md); display: block; flex: none }
+.mast-brand b { font-size: var(--pgl-brand-size); line-height: 1; letter-spacing: -.02em; color: var(--pgl-ink) }
+.mast-status {
+  margin: 0 0 0 auto;
+  max-width: 13rem;
+  padding: 2px 8px;
+  border-radius: var(--pgl-radius-sm);
+  background: var(--pgl-inset);
+  color: var(--pgl-muted);
+  font-size: var(--pgl-text-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* App shell and navigation, shared so both front-ends look the same.
+   Both front-ends render .app-shell > .app-sidebar + .app-main, and both use
+   .nav/.sidebottom. Keeping one definition here is what keeps the menus from
+   drifting apart again. */
+.app-shell {
+  max-width: 1440px;
+  height: 100vh;
+  height: var(--workspace-height, 100dvh);
+  margin: auto;
+  display: grid;
+  grid-template-columns: var(--pgl-sidebar-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.app-sidebar {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 26px 16px;
+  background: var(--pgl-surface);
+  border-right: 1px solid var(--pgl-divider);
+}
+.app-main { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; overflow-y: auto }
+.app-footerbar {
+  grid-column: 2;
+  grid-row: 2;
+  border-top: 1px solid var(--pgl-divider);
+  background: var(--pgl-surface);
+  padding: 12px max(var(--pgl-page-gutter), calc((100% - var(--pgl-page-content)) / 2));
+  font-size: var(--pgl-text-sm);
+}
+
+/* Brand / status rhythm shared by both sidebars so the menus line up. */
+.app-sidebar .mast-brand { margin-bottom: 16px }
+.app-sidebar .mast-status {
+  align-self: flex-start;
+  display: inline-block;
+  margin: 0 0 18px;
+  max-width: 100%;
+  font-size: var(--pgl-text-xs);
+}
+.nav { display: grid; gap: 7px }
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: var(--pgl-radius-md);
+  padding: 13px 15px;
+  background: none;
+  color: var(--pgl-muted);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav a:hover { color: var(--pgl-ink) }
+.nav a[aria-current="page"] {
+  background: var(--pgl-nav-active-bg);
+  color: var(--pgl-nav-active-fg);
+}
+.nav a:focus-visible { outline: 3px solid var(--pgl-accent); outline-offset: 2px }
+.sidebottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  font-size: var(--pgl-text-sm);
+  color: var(--pgl-muted);
+}
+.connectiondot { display: inline-block; width: 7px; height: 7px; background: var(--pgl-disabled); border-radius: 50% }
+.connectiondot.on { background: var(--pgl-success) }
+.sidebottom .mast-status { margin: 0; max-width: 100% }
+
+/* Theme switch: one icon button in the sidebar status row. The icon follows
+   the stored mode (system/light/dark); title and aria-label carry the label. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--pgl-divider);
+  border-radius: var(--pgl-radius-sm);
+  background: var(--pgl-inset);
+  color: var(--pgl-muted);
+  cursor: pointer;
+}
+.theme-toggle:hover { color: var(--pgl-ink); border-color: var(--pgl-control-border) }
+.theme-toggle:focus-visible { outline: 3px solid var(--pgl-accent); outline-offset: 2px }
+.theme-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--theme-icon) center / contain no-repeat;
+  mask: var(--theme-icon) center / contain no-repeat;
+}
+.side-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: none }
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--pgl-divider);
+  border-radius: var(--pgl-radius-sm);
+  background: var(--pgl-inset);
+  color: var(--pgl-muted);
+  font: 700 11px/1 var(--pgl-font-stack);
+  cursor: pointer;
+}
+.lang-toggle:hover { color: var(--pgl-ink); border-color: var(--pgl-control-border) }
+.lang-toggle:focus-visible { outline: 3px solid var(--pgl-accent); outline-offset: 2px }
+.theme-toggle[data-theme-mode="system"] {
+  --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='2'/%3E%3Cpath d='M9 20h6M12 16v4'/%3E%3C/svg%3E")
+}
+.theme-toggle[data-theme-mode="light"] {
+  --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E")
+}
+.theme-toggle[data-theme-mode="dark"] {
+  --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z'/%3E%3C/svg%3E")
+}
+
+/* Page heading shared by every page: same type scale, same rhythm, no
+   page-specific border or offset. */
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: var(--pgl-action-height);
+  margin-bottom: var(--pgl-space-4);
+}
+.page-heading h1 {
+  font-size: var(--pgl-text-xl);
+  line-height: var(--pgl-leading-display);
+  letter-spacing: -.035em;
+  font-weight: 700;
+  margin: 0;
+}
+
+@media (max-width: 680px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .app-sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--pgl-space-1) var(--pgl-space-2);
+    grid-row: 1;
+    grid-column: 1;
+    position: relative;
+    overflow: visible;
+    padding: 12px var(--pgl-page-gutter) 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--pgl-divider);
+  }
+  .app-main { grid-row: 2; grid-column: 1 }
+  .app-footerbar { grid-column: 1; grid-row: 3 }
+  .app-sidebar .mast-brand { margin-bottom: 0 }
+  .app-sidebar .mast-status { grid-column: 1 / -1; justify-self: start; margin: 0 }
+  .sidebottom { grid-column: 2; grid-row: 1; margin: 0; gap: 6px }
+  .theme-toggle, .lang-toggle { width: 26px; height: 26px }
+  .nav { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px }
+  .nav a { justify-content: center; gap: 6px; padding: 4px; min-height: var(--pgl-action-height); font-size: var(--pgl-text-body) }
+}
+
+/* Navigation icons: applied with data-icon so both front-ends share one
+   definition instead of duplicating inline SVG. */
+.nav [data-icon]::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--pgl-icon) center / contain no-repeat;
+  mask: var(--pgl-icon) center / contain no-repeat;
+}
+.nav [data-icon="lights"] { --pgl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M5 19V9M12 19V5M19 19v-6'/%3E%3C/svg%3E") }
+.nav [data-icon="calibration"] { --pgl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3Ccircle cx='9' cy='7' r='2' fill='white'/%3E%3Ccircle cx='15' cy='12' r='2' fill='white'/%3E%3Ccircle cx='7' cy='17' r='2' fill='white'/%3E%3C/svg%3E") }
+.nav [data-icon="scenes"] { --pgl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='4' y='4' width='9' height='9' rx='1.5'/%3E%3Crect x='11' y='11' width='9' height='9' rx='1.5'/%3E%3C/svg%3E") }
+.nav [data-icon="practice"] { --pgl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V6l10-2v12'/%3E%3Ccircle cx='6.5' cy='18' r='2.5'/%3E%3Ccircle cx='16.5' cy='16' r='2.5'/%3E%3C/svg%3E") }
+.nav [data-icon="connections"] { --pgl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 9.5a12 12 0 0 1 16 0M7 13a8 8 0 0 1 10 0M10 16.5a4 4 0 0 1 4 0'/%3E%3Ccircle cx='12' cy='19.5' r='1' fill='black'/%3E%3C/svg%3E") }
+.nav [data-icon="device"] { --pgl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4' width='17' height='12' rx='2'/%3E%3Cpath d='M9 20h6M12 16v4'/%3E%3C/svg%3E") }
+
+
+@media (max-width: 360px) {
+  .nav [data-icon]::before { display: none }
+}
+@media (max-width: 680px) and (max-height: 480px) {
+  .app-sidebar .mast-status { display: none }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "pianoglint-control-panel",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "lint": "eslint . && node scripts/lint-page.mjs",
+    "lint:page": "node scripts/lint-page.mjs"
+  },
+  "dependencies": {
+    "element-plus": "2.13.7",
+    "vue": "3.5.33"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-vue": "6.0.6",
+    "eslint": "^9.39.4",
+    "globals": "^17.14.0",
+    "typescript": "6.0.3",
+    "vite": "8.1.5",
+    "vue-tsc": "3.2.7"
+  }
+}

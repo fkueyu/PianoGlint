@@ -1,0 +1,237 @@
+<section id="device" class="device-page" aria-labelledby="nav-device" hidden>
+  <div class="device-overview">
+    <section class="panel device-card" aria-labelledby="device-status-title">
+      <header class="panelhead">
+        <h2 id="device-status-title">设备状态</h2>
+      </header>
+      <p id="stats">正在读取设备状态…</p>
+      <dl class="device-facts">
+        <div><dt>固件版本</dt><dd id="infoFirmware">—</dd></div>
+        <div><dt>设置保存位置</dt><dd>设备内置存储</dd></div>
+      </dl>
+      <div class="actions">
+        <button class="btn" id="diagnostics">导出排障快照</button>
+        <button class="btn" id="stopSound" disabled>停止所有声音</button>
+      </div>
+    </section>
+
+    <section class="panel device-card" aria-labelledby="backup-title">
+      <header class="panelhead">
+        <h2 id="backup-title">灯光设置备份</h2>
+      </header>
+      <p>备份包含当前灯光设置、灯位、预设和踏板场景组。导入后先预览，确认后点击「保存设置」。</p>
+      <div class="actions">
+        <button class="btn primary" id="export">导出备份</button>
+        <button class="btn" id="import">导入备份</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+      <details class="device-disclosure device-restore">
+        <summary>恢复出厂灯光设置</summary>
+        <p class="hint">恢复后会先显示默认灯光，确认效果后再保存到设备。</p>
+        <button class="btn quiet" id="reset">恢复默认并预览</button>
+      </details>
+    </section>
+  </div>
+
+  <section class="panel device-card led-card" aria-labelledby="onboard-led-title">
+    <header class="panelhead">
+      <h2 id="onboard-led-title">板载状态灯</h2>
+      <span class="led-now" id="ledNow" hidden><i class="led-now-dot" id="ledNowDot"></i><span id="ledNowText"></span></span>
+    </header>
+    <div class="led-toolbar">
+      <div class="led-field">
+        <label for="ledPin">引脚</label>
+        <select id="ledPin">
+          <option value="0">关闭</option>
+          <option value="48">GPIO48</option>
+          <option value="38">GPIO38</option>
+          <option value="custom">自定义</option>
+        </select>
+        <input id="ledPinCustom" type="number" min="1" max="48" step="1" aria-label="自定义引脚" hidden>
+      </div>
+      <div class="led-field">
+        <label for="ledLevel">亮度</label>
+        <input id="ledLevel" type="number" min="5" max="100" step="5" aria-label="亮度（%）">
+        <span class="led-unit">%</span>
+      </div>
+      <button class="btn" id="ledTest" type="button">试亮</button>
+    </div>
+    <div class="led-groups">
+    <div class="led-group" role="table" aria-label="网络状态">
+      <p class="led-group-title">网络</p>
+      <div class="led-state led-state-head" role="row" aria-hidden="true">
+        <span>状态</span>
+        <span>颜色</span>
+        <span>显示方式</span>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">配网热点</span>
+        <input id="ledColorHotspot" type="color" value="#000000" aria-label="配网热点颜色">
+        <select id="ledModeHotspot" aria-label="配网热点显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">正在联网</span>
+        <input id="ledColorConnecting" type="color" value="#000000" aria-label="正在联网颜色">
+        <select id="ledModeConnecting" aria-label="正在联网显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">网络已连接</span>
+        <input id="ledColorConnected" type="color" value="#000000" aria-label="网络已连接颜色">
+        <select id="ledModeConnected" aria-label="网络已连接显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">网络连不上</span>
+        <input id="ledColorFailing" type="color" value="#000000" aria-label="网络连不上颜色">
+        <select id="ledModeFailing" aria-label="网络连不上显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+    </div>
+    <div class="led-group" role="table" aria-label="设备状态">
+      <p class="led-group-title">设备</p>
+      <div class="led-state led-state-head" role="row" aria-hidden="true">
+        <span>状态</span>
+        <span>颜色</span>
+        <span>显示方式</span>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">启动</span>
+        <input id="ledColorBoot" type="color" value="#000000" aria-label="启动颜色">
+        <select id="ledModeBoot" aria-label="启动显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">钢琴就绪</span>
+        <input id="ledColorPiano" type="color" value="#000000" aria-label="钢琴就绪颜色">
+        <select id="ledModePiano" aria-label="钢琴就绪显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">App 已连接</span>
+        <input id="ledColorApp" type="color" value="#000000" aria-label="App 已连接颜色">
+        <select id="ledModeApp" aria-label="App 已连接显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">固件更新</span>
+        <input id="ledColorUpdate" type="color" value="#000000" aria-label="固件更新颜色">
+        <select id="ledModeUpdate" aria-label="固件更新显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+    </div>
+    <div class="led-group" role="table" aria-label="操作状态">
+      <p class="led-group-title">操作</p>
+      <div class="led-state led-state-head" role="row" aria-hidden="true">
+        <span>状态</span>
+        <span>颜色</span>
+        <span>显示方式</span>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">录音中</span>
+        <input id="ledColorRecording" type="color" value="#000000" aria-label="录音中颜色">
+        <select id="ledModeRecording" aria-label="录音中显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">播放中</span>
+        <input id="ledColorPlaying" type="color" value="#000000" aria-label="播放中颜色">
+        <select id="ledModePlaying" aria-label="播放中显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+      <div class="led-state" role="row">
+        <span class="led-state-name">保存设置</span>
+        <input id="ledColorSave" type="color" value="#000000" aria-label="保存设置颜色">
+        <select id="ledModeSave" aria-label="保存设置显示方式"><option value="off">关闭</option><option value="steady">常亮</option><option value="breathe">呼吸</option><option value="blink">闪烁</option></select>
+      </div>
+    </div>
+    </div>
+    <p class="hint">颜色和显示方式随改随生效；「试亮」按当前引脚依次亮红、绿、蓝各 1.2 秒。</p>
+    <details class="device-disclosure led-priority">
+      <summary>显示优先级</summary>
+      <p class="hint">固件更新 → 保存设置 → 录音中 → 播放中 → 启动 → 网络连不上 → 配网热点 → 正在联网 → 钢琴就绪 → App 已连接 → 网络已连接。多个状态同时成立时取优先级最高的；显示方式设为「关闭」的状态会被跳过，继续看下一个。</p>
+    </details>
+  </section>
+
+  <section class="panel device-card device-library-backup" aria-labelledby="library-backup-title">
+    <header class="panelhead">
+      <h2 id="library-backup-title">曲库备份</h2>
+    </header>
+    <p>将全部曲目、已保存的录音和练习设置保存为一个 .pgl 文件，可在另一台 PianoGlint 上恢复。</p>
+    <div class="actions">
+      <button class="btn primary" id="libraryBackupExport" disabled>导出曲库</button>
+      <button class="btn" id="libraryBackupRestore" disabled>恢复曲库</button>
+      <input type="file" id="libraryRestoreFile" accept=".pgl" hidden>
+    </div>
+    <p class="hint" id="libraryRestoreBusy" hidden>结束录音、播放或跟弹后即可恢复。</p>
+    <p class="hint" id="libraryBackupStatus" role="status"></p>
+  </section>
+
+  <details class="device-disclosure device-firmware" id="firmwarePanel">
+    <summary>固件更新 <span class="firmware-version" id="firmwareCurrentVersion"></span></summary>
+    <p class="hint">A/B 双分区：更新写入备用槽，重启后切换；灯光设置和曲库保存在数据分区，不受影响。</p>
+    <p class="hint" id="firmwareStatus" role="status">正在检查设备是否支持固件更新…</p>
+    <ol class="firmware-steps">
+      <li id="firmwareSelectStep" aria-current="step">
+        <h3>选择固件</h3>
+        <div class="actions firmware-file-actions">
+          <button class="btn" id="firmwareChooseFile" type="button" aria-describedby="firmwareFileInfo" disabled>选择 .bin 文件</button>
+          <button class="btn primary" id="firmwareInstall" disabled>安装并重启</button>
+          <input id="firmwareFile" type="file" accept=".bin,application/octet-stream" hidden disabled>
+        </div>
+        <p class="hint" id="firmwareFileInfo"></p>
+      </li>
+      <li id="firmwareInstallStep" aria-current="false">
+        <h3>安装与重启</h3>
+        <p class="hint">请保持供电和 Wi-Fi 连接。灯带用琥珀色显示写入进度，校验时变蓝，成功后亮绿并重启。</p>
+        <div class="firmware-transfer" id="firmwareTransfer" hidden>
+          <label for="firmwareProgress">文件上传</label><span id="firmwarePercent" aria-hidden="true"></span>
+          <progress id="firmwareProgress" max="100" value="0"></progress>
+        </div>
+      </li>
+    </ol>
+  </details>
+
+  <details class="device-disclosure device-diagnostics">
+    <summary>诊断与 MIDI 监看</summary>
+    <div class="device-diagnostic-body">
+      <p class="hint">连接异常时先查看最近错误，再导出排障快照。快照不会包含 Wi-Fi 名称、地址、密码或访问令牌。</p>
+      <p id="lastError" class="inlinehint">正在读取错误记录…</p>
+
+      <details class="device-disclosure device-metrics">
+        <summary>运行指标与队列</summary>
+        <div class="device-info">
+          <div><span>可用内存</span><strong id="infoMemory">—</strong></div>
+          <div><span>底层可用内存</span><strong id="infoNative">—</strong></div>
+          <div><span>最大连续内存块</span><strong id="infoLargest">—</strong></div>
+          <div><span>MIDI 队列</span><strong id="infoQueue">—</strong></div>
+          <div><span>转发错误 / 丢弃</span><strong id="infoErrors">—</strong></div>
+          <div><span>USB MIDI 缓冲</span><strong id="infoMtuPiano">—</strong></div>
+          <div><span>iPad MIDI 缓冲</span><strong id="infoMtuApp">—</strong></div>
+        </div>
+        <div class="device-info" id="flowStats" hidden>
+          <div><span>USB 队列峰值 · 最长等待</span><strong id="usbQueueStats">—</strong></div>
+          <div><span>蓝牙回传队列峰值 · 最长等待</span><strong id="bleQueueStats">—</strong></div>
+          <div><span>丢弃事件（USB / 蓝牙 / 灯光）</span><strong id="flowDrops">—</strong></div>
+          <div><span>发送异常（USB / 蓝牙 / 灯光）</span><strong id="flowFailures">—</strong></div>
+          <div><span>丢失松键或抬踏板（USB / 蓝牙）</span><strong id="releaseDrops">—</strong></div>
+          <div><span>USB 自动恢复次数</span><strong id="flowRecoveries">—</strong></div>
+        </div>
+      </details>
+
+      <section class="monitor-section" id="monitorPanel" hidden aria-labelledby="monitor-title">
+        <header class="panelhead">
+          <div>
+            <h2 id="monitor-title">MIDI 监看</h2>
+            <p class="hint">查看钢琴、iPad 和本地曲目最近的 MIDI 消息。</p>
+          </div>
+          <label class="device-switch"><input id="monitorEnabled" type="checkbox">实时刷新</label>
+        </header>
+        <p class="hint" id="monitorStatus" role="status">监看已关闭。</p>
+        <div class="monitor-table" id="monitorTable" hidden>
+          <table>
+            <thead><tr><th scope="col">来源</th><th scope="col">设备时间</th><th scope="col">消息</th><th scope="col">通道</th><th scope="col">数据</th></tr></thead>
+            <tbody id="monitorEvents"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </details>
+
+  <details class="device-disclosure device-danger">
+    <summary>结束本次配置</summary>
+    <p class="hint">关闭管理服务和 Wi-Fi，蓝牙练琴仍会继续。下次需要访问管理页时，请重启设备。</p>
+    <button class="btn danger" id="wifiOff">结束配置</button>
+  </details>
+</section>

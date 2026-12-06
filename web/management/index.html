@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<script>
+/* Resolve the UI language before the page renders; keep the key in sync with
+   web/shared/ui-language.js. */
+(function () {
+  try {
+    var key = 'pianoglint.lang', server = document.documentElement.dataset.serverLang;
+    var lang = server === 'zh' || server === 'en' ? server : localStorage.getItem(key);
+    if (lang !== 'zh' && lang !== 'en') {
+      var tags = [navigator.language].concat(navigator.languages || []);
+      lang = 'zh';
+      for (var i = 0; i < tags.length; ++i) {
+        var tag = String(tags[i] || '').toLowerCase();
+        if (tag.indexOf('zh') === 0) { lang = 'zh'; break; }
+        if (tag.indexOf('en') === 0) { lang = 'en'; break; }
+      }
+    }
+    localStorage.setItem(key, lang);
+    document.cookie = key + '=' + lang + '; path=/; max-age=31536000; SameSite=Lax';
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.lang = lang;
+  } catch (error) {}
+})();
+</script>
+
+<script>
+/* Resolve the stored theme before the stylesheets paint; keep this in sync
+   with web/shared/theme-mode.js. */
+(function () {
+  try {
+    var key = 'pianoglint.theme', mode = localStorage.getItem(key);
+    if (mode !== 'light' && mode !== 'dark') mode = 'system';
+    var dark = mode === 'dark' || (mode === 'system' && window.matchMedia &&
+      matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.themeMode = mode;
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = dark ? 'dark' : 'light';
+  } catch (error) {}
+})();
+</script>
+<link rel="icon" type="image/png" href="{{favicon}}"><title>PianoGlint</title>
+<style>
+/* theme styles */
+/* mast styles */
+/* index styles */
+/* panel styles */
+</style></head><body data-transport="usb"><div class="app-shell">
+<aside class="app-sidebar"><div class="mast-brand"><img class="mast-logo" src="{{logo}}" alt="" width="26" height="26"><b>PianoGlint</b></div><small id="link" class="mast-status" role="status">正在读取钢琴状态</small>
+<nav class="nav" aria-label="设备设置导航"><a id="nav-lights" data-icon="lights" href="/lighting">灯光设置</a>
+<a id="nav-mapping" data-icon="calibration" href="/calibration">灯位校准</a>
+<a id="nav-scenes" data-icon="scenes" data-page="scenes" href="#scenes">预设与踏板</a>
+<a id="nav-practice" data-icon="practice" data-page="practice" href="#practice">录音与曲库</a>
+<a id="nav-connections" data-icon="connections" data-page="connections" href="#connections">连接</a>
+<a id="nav-device" data-icon="device" data-page="device" href="#device">设备与备份</a></nav><div class="sidebottom"><span class="connectiondot" id="onlineDot"></span><span id="onlineText" role="status">正在连接</span><span class="side-actions"><button class="lang-toggle" type="button" data-language-toggle aria-label="Switch to English" title="English interface">EN</button><button class="theme-toggle" type="button" data-theme-toggle data-theme-mode="system" aria-label="主题：跟随系统（点击切换）" title="主题：跟随系统，点击切换（跟随系统 → 浅色 → 深色）"><span class="theme-icon" aria-hidden="true"></span></button></span></div></aside>
+<main class="app-main" id="mainContent"><header class="page-heading"><h1 id="pageTitle" tabindex="-1" hidden></h1></header>
+<section id="practice" hidden aria-labelledby="nav-practice">
+<div class="practice-jumps" role="group" aria-label="前往本页分区"><button class="btn quiet" id="goToLibrary" type="button">前往曲库</button><button class="btn quiet" id="goToRecorder" type="button">前往录音</button></div>
+<div class="music-desk">
+<div class="panel" id="libraryPanel" hidden>
+<div class="panelhead">
+ <div><h2 id="libraryTitle" tabindex="-1">MIDI 曲目库</h2><p class="hint">每个 MIDI 文件最大 96 KiB。</p></div>
+ <button class="btn" id="libraryChoose" disabled>上传 MIDI</button>
+ <input type="file" id="libraryFile" aria-label="选择 MIDI 文件" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
+</div>
+<p class="hint action-feedback" id="libraryFileStatus" role="status"></p>
+<div class="library-filters">
+ <div class="field"><label for="librarySearch">搜索曲名</label><input id="librarySearch" type="search" autocomplete="off" disabled></div>
+ <div class="field"><label for="librarySort">排序</label><select id="librarySort" disabled>
+  <option value="newest">最近添加</option>
+  <option value="oldest">最早添加</option>
+  <option value="name">曲名升序</option>
+  <option value="name-desc">曲名降序</option>
+ </select></div>
+</div>
+<div class="field"><label for="librarySelect">选择曲目</label><select id="librarySelect" disabled><option value="">正在读取曲目…</option></select></div>
+<p class="hint panel-note" id="libraryStorage" role="status">正在读取存储空间…</p>
+<button class="btn" id="libraryLoadRetry" type="button" hidden>重试读取曲目</button>
+<div class="library-transport" role="group" aria-label="曲目控制">
+<div class="actions">
+<button class="btn primary" id="libraryFollow" disabled>跟弹</button>
+<button class="btn" id="libraryPlay" disabled>播放到钢琴</button>
+<button class="btn primary" id="libraryStop" disabled>停止播放</button>
+<button class="btn" id="libraryRestart" hidden disabled>从 A 点重练</button>
+</div>
+<p class="hint panel-note" id="libraryPlayback" role="status"></p>
+<p class="hint" id="libraryPlaybackTime" hidden></p>
+<p class="hint action-feedback" id="librarySessionFeedback" role="status"></p>
+<p class="hint panel-note" id="libraryRhythmResults" hidden></p>
+<progress class="timeline" id="libraryProgress" aria-label="曲目进度" hidden></progress>
+</div>
+<section class="library-follow-setup" aria-labelledby="libraryFollowTitle">
+<h3 id="libraryFollowTitle">跟弹设置</h3>
+<div class="fields">
+  <div class="field"><label for="libraryFollowMode">跟弹方式</label><select id="libraryFollowMode" disabled>
+    <option value="wait">弹对再继续</option><option value="rhythm">节奏跟弹</option>
+  </select></div>
+  <div class="field"><label for="libraryPart">练习声部</label><select id="libraryPart" disabled><option value="">全部声部</option></select></div>
+</div>
+<p class="hint panel-note" id="libraryBeatHint">选择「节奏跟弹」后，可设置预备拍、节拍声和灯带拍点。</p>
+<div class="fields" id="libraryMetronomeOptions" hidden>
+  <div class="field"><label for="libraryCountIn">预备拍</label><select id="libraryCountIn" disabled>
+    <option value="1" selected>开始时数一小节</option>
+    <option value="2">每轮循环前数一小节</option>
+    <option value="0">关闭</option>
+  </select></div>
+  <label class="check"><input id="libraryMetronome" type="checkbox" disabled>练习时播放节拍声</label>
+  <label class="check"><input id="libraryBeatVisual" type="checkbox" checked disabled>灯带显示拍点</label>
+</div>
+<label class="check" id="libraryBackingRow" hidden><input id="libraryBacking" type="checkbox" disabled>播放其余声部</label>
+<div class="library-preview">
+<label class="check practice-setting"><span>预亮下一组音</span><input id="libraryPreviewNext" type="checkbox" disabled></label>
+<div class="field" id="libraryPreviewBrightnessField" hidden>
+  <div class="row"><label for="libraryPreviewBrightness">预亮相对亮度</label><output id="libraryPreviewBrightnessValue" for="libraryPreviewBrightness">30%</output></div>
+  <input id="libraryPreviewBrightness" type="range" min="5" max="50" step="5" value="30" aria-describedby="libraryPreviewHelp" disabled>
+  <p class="hint" id="libraryPreviewHelp">以当前要弹的提示灯亮度为 100%。</p>
+</div>
+</div>
+<details class="library-tools">
+  <summary>左右手与重练踏板 <span class="library-summary" id="libraryPedalSummary"></span></summary>
+  <div class="fields" id="libraryHandFields" hidden>
+    <div class="field"><label class="practice-hand" for="libraryLeftHand">左手</label><select id="libraryLeftHand" disabled></select></div>
+    <div class="field"><label class="practice-hand right" for="libraryRightHand">右手</label><select id="libraryRightHand" disabled></select></div>
+  </div>
+  <div class="field">
+    <label for="libraryRestartPedal">重练踏板</label>
+    <select id="libraryRestartPedal" disabled>
+      <option value="0">关闭</option><option value="67">弱音踏板</option>
+      <option value="66">选择性延音踏板</option><option value="64">延音踏板</option>
+    </select>
+    <p class="hint">本地跟弹时，踩下所选踏板可回到 A 点。未开启循环时从曲首重练。</p>
+  </div>
+</details>
+</section>
+<section class="library-roll" id="libraryRoll" aria-labelledby="libraryRollTitle" hidden>
+  <div class="library-roll-heading">
+    <h3 id="libraryRollTitle">音符预览</h3>
+    <div class="library-roll-actions">
+      <button class="btn quiet" id="libraryWaterfallToggle" type="button" aria-controls="libraryWaterfall" aria-pressed="false" hidden>音符瀑布</button>
+    </div>
+  </div>
+  <p class="hint panel-note" id="libraryRollStatus" role="status"></p>
+  <button class="btn quiet" id="libraryRollRetry" type="button" hidden>重试预览</button>
+  <div id="libraryRollPlot" hidden>
+    <p class="hint panel-note" id="libraryRollPitches"></p>
+    <canvas class="library-waterfall" id="libraryWaterfall" width="960" height="280" role="img"
+      aria-label="音符随曲目进度落向底部的琴键线" hidden></canvas>
+    <div class="library-roll-chart" id="libraryRollChart">
+      <canvas id="libraryRollNotes" width="960" height="136" role="img" aria-label="横轴为原速时间，纵轴为音高的 MIDI 音符图"></canvas>
+      <span class="library-roll-span" id="libraryRollLoop" aria-hidden="true" hidden></span>
+      <span class="library-roll-line" id="libraryRollCursor" aria-hidden="true"></span>
+      <span class="library-roll-line playhead" id="libraryRollPlayhead" aria-hidden="true" hidden></span>
+      <div class="library-review-marks" id="libraryReviewMarks" hidden></div>
+    </div>
+    <input id="libraryRollPosition" type="range" min="0" max="0" step="1" value="0" aria-label="循环选点位置" disabled>
+    <div class="hint library-roll-time"><span id="libraryRollPicked"></span><span id="libraryRollDuration"></span></div>
+<div class="actions library-loop-actions">
+      <button class="btn quiet" id="libraryRollSetA" type="button" disabled>设为 A 点</button>
+      <button class="btn quiet" id="libraryRollSetB" type="button" disabled>设为 B 点</button>
+    </div>
+    <p class="hint panel-note" id="libraryRollRange"></p>
+    <details class="library-tools" id="libraryMeasures" hidden>
+      <summary>按小节选 A/B <span class="library-summary" id="libraryMeasureCount"></span></summary>
+      <div class="fields">
+        <div class="field"><label for="libraryMeasureStart">起始小节</label><input id="libraryMeasureStart" type="number" min="1" step="1" inputmode="numeric" value="1"></div>
+        <div class="field"><label for="libraryMeasureEnd">结束小节（含）</label><input id="libraryMeasureEnd" type="number" min="1" step="1" inputmode="numeric" value="1"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="libraryMeasureApply" type="button" aria-describedby="libraryMeasureStatus" disabled>设为 A/B 循环</button>
+      </div>
+      <p class="hint action-feedback" id="libraryMeasureStatus" role="status"></p>
+    </details>
+    <div class="library-review" id="libraryReview" hidden>
+      <p class="hint" id="libraryReviewStatus" role="status"></p>
+      <button class="btn quiet" id="libraryReviewRetry" type="button" hidden>重试</button>
+      <div class="field" id="libraryReviewChoices" hidden>
+        <label for="libraryReviewIssue">错漏音复练</label>
+        <select id="libraryReviewIssue"></select>
+        <p class="hint" id="libraryReviewHelp">选择位置即可设置 A/B 循环，再点「跟弹」复练。</p>
+      </div>
+      <section class="library-timing" id="libraryTiming" aria-labelledby="libraryTimingTitle" hidden>
+        <h4 id="libraryTimingTitle">节奏偏差</h4>
+        <p class="hint">中线是 0 毫秒，上方弹晚，下方弹早，刻度范围 ±150 毫秒。点选音符可设为复练片段。</p>
+        <div class="library-timing-chart" id="libraryTimingPlot" role="group" aria-label="各音符的节奏偏差"></div>
+        <div class="hint library-roll-time"><span>曲首</span><span>曲末</span></div>
+        <div class="field">
+          <label for="libraryTimingNote">按音符查看偏差</label>
+          <select id="libraryTimingNote"></select>
+        </div>
+        <p class="hint" id="libraryTimingStatus" hidden></p>
+      </section>
+    </div>
+  </div>
+</section>
+<details class="library-tools" id="libraryPracticeOptions">
+  <summary>速度、循环与预设 <span class="library-summary" id="libraryPracticeSummary"></span></summary>
+  <div class="field"><label for="librarySpeed">播放速度</label>
+    <select id="librarySpeed" disabled>
+      <option value="100">100% · 原速</option>
+    </select>
+  </div>
+  <label class="check"><input id="libraryLoop" type="checkbox" disabled>片段循环</label>
+  <div class="fields" id="libraryLoopRange" hidden>
+    <div class="field library-loop-point"><label for="libraryLoopStart">A 点（秒）</label>
+      <input id="libraryLoopStart" type="number" min="0" max="1800" step="any" inputmode="decimal" value="0" disabled>
+      <div class="actions"><button class="btn quiet" id="libraryMarkStart" disabled>用当前进度设 A 点</button></div>
+    </div>
+    <div class="field library-loop-point"><label for="libraryLoopEnd">B 点（秒）</label>
+      <input id="libraryLoopEnd" type="number" min="0" max="1800" step="any" inputmode="decimal" placeholder="曲目末尾" disabled>
+      <div class="actions"><button class="btn quiet" id="libraryMarkEnd" disabled>用当前进度设 B 点</button></div>
+    </div>
+  </div>
+  <p class="hint panel-note">播放速度适用于自动播放、节奏跟弹和等待跟弹的伴奏。A/B 循环适用于两种跟弹方式。</p>
+  <div class="actions"><button class="btn" id="libraryPracticeSave" disabled>保存本曲设置</button></div>
+  <p class="hint action-feedback" id="libraryPracticeStatus" role="status"></p>
+  <section class="library-presets" aria-labelledby="libraryPresetLabel">
+    <div class="field"><label for="libraryPresetSelect" id="libraryPresetLabel">练习预设</label>
+      <select id="libraryPresetSelect" disabled><option value="">暂无练习预设</option></select>
+    </div>
+    <div class="actions">
+      <button class="btn quiet" id="libraryPresetApply" type="button" disabled>应用预设</button>
+      <button class="btn danger" id="libraryPresetDelete" type="button" disabled>删除预设</button>
+      <button class="btn quiet" id="libraryPresetRetry" type="button" hidden>重试读取</button>
+    </div>
+    <form class="library-preset-save" id="libraryPresetForm">
+      <div class="field"><label for="libraryPresetName">预设名称</label>
+        <input id="libraryPresetName" maxlength="48" type="text" placeholder="例如 左手前奏" required disabled>
+      </div>
+      <div class="actions"><button class="btn" id="libraryPresetSave" type="submit" disabled>保存为练习预设</button></div>
+    </form>
+    <p class="hint action-feedback" id="libraryPresetFeedback" role="status"></p>
+  </section>
+</details>
+<details class="library-tools"><summary>管理曲目</summary><div class="actions"><button class="btn quiet" id="libraryRefresh" disabled>刷新曲目</button>
+<button class="btn quiet" id="libraryDownload" disabled>下载 MIDI</button>
+<button class="btn quiet" id="libraryEdit" disabled>重命名</button>
+<button class="btn danger" id="libraryDelete" disabled>删除曲目</button>
+</div>
+<form class="library-rename" id="libraryRename" hidden><div class="field"><label for="libraryName">新名称</label><input id="libraryName" type="text" maxlength="60" required autocomplete="off"></div><div class="actions"><button class="btn primary" id="libraryRenameSave" type="submit">保存名称</button><button class="btn quiet" id="libraryRenameCancel" type="button">取消</button></div></form></details>
+</div>
+<div class="panel" id="recorder">
+<div class="panelhead"><div><h2 id="recorderTitle" tabindex="-1">演奏录音</h2><p class="hint">记录钢琴按键、延音踏板和弹琴吧试听（App MIDI），结束时可保存到曲库。每段最多 5 分钟，密集演奏可能提前录满。</p></div></div>
+<p class="hint" id="recordStatus" role="status">正在读取录音状态…</p>
+<div class="actions">
+<button class="btn primary" id="recordStart" disabled>开始录音</button>
+<button class="btn primary" id="recordStop" disabled>停止并保存</button>
+<button class="btn" id="recordDownload" disabled>下载 MIDI</button>
+<button class="btn danger" id="recordDiscard" disabled hidden>放弃本次录音</button>
+</div></div>
+</div>
+</section>
+
+<section id="scenes" aria-labelledby="nav-scenes" hidden>
+<div class="panel">
+<div class="panelhead"><div><h2 id="lightPresets" tabindex="-1">灯光预设</h2><p class="hint">选一组内置渐变，试亮后可以保存。最多可收藏 4 组自定义预设。</p></div></div>
+<div class="preset-palette">
+<div class="presets" id="presets"></div>
+<button class="btn" id="testPreset" disabled>试亮配色</button>
+</div>
+<div class="fields panel-note">
+<div class="field"><label for="presetSelect">自定义预设</label><select id="presetSelect"></select><div class="actions"><button class="btn primary" id="applyPreset" disabled>应用预设</button><button class="btn danger" id="deletePreset" disabled>删除预设</button></div></div>
+<div class="field"><label for="presetName">新预设名称</label><input id="presetName" type="text" maxlength="20" autocomplete="off" aria-describedby="presetNameHint" placeholder="例如 夜间练琴"><p class="hint" id="presetNameHint"></p><div class="actions"><button class="btn" id="storePreset" disabled>加入预设</button></div></div>
+</div></div>
+<div class="panel" id="scenePanel" hidden>
+<div class="panelhead"><div><h2>踏板灯光场景</h2><p class="hint">每组可保存一套踏板和预设顺序。选择一组后，用踏板轮换该组预设。</p></div><button class="btn" id="sceneAdd" disabled>新建场景组</button></div>
+<div class="field"><label for="sceneGroup">场景组</label><select id="sceneGroup" disabled></select></div>
+<div class="fields panel-note scene-group-fields">
+<div class="field"><label for="sceneGroupName">组名</label><input type="text" id="sceneGroupName" maxlength="20" autocomplete="off" disabled></div>
+<div class="field"><label for="scenePedal">切换踏板</label><select id="scenePedal" aria-describedby="scenePedalHelp" disabled><option value="0">关闭</option><option value="64">延音踏板 · CC64</option><option value="66">选择性延音踏板 · CC66</option><option value="67">弱音踏板 · CC67</option></select>
+<p class="hint panel-note" id="scenePedalHelp" hidden>启用 CC64 后，平时使用延音踏板也会切换灯光场景。</p></div>
+<div class="field" id="sceneTriggerField" hidden><label for="sceneTrigger">触发方式</label><select id="sceneTrigger" disabled>
+<option value="press">踩下切换</option><option value="release">抬起切换</option></select></div>
+</div>
+<div class="fields panel-note">
+<div class="field"><label for="sceneSlot1">第 1 个场景</label><select id="sceneSlot1" disabled></select></div>
+<div class="field"><label for="sceneSlot2">第 2 个场景</label><select id="sceneSlot2" disabled></select></div>
+<div class="field"><label for="sceneSlot3">第 3 个场景</label><select id="sceneSlot3" disabled></select></div>
+<div class="field"><label for="sceneSlot4">第 4 个场景</label><select id="sceneSlot4" disabled></select></div>
+</div>
+<div class="actions"><button class="btn quiet" id="sceneRevert" hidden>撤回修改</button><button class="btn primary" id="sceneSave" disabled>保存场景组</button>
+<button class="btn" id="sceneNext" disabled>下一个场景</button><button class="btn danger" id="sceneDelete" hidden disabled>删除场景组</button></div>
+<p class="hint panel-note" id="sceneStatus" role="status">正在读取场景设置…</p>
+</div>
+
+</section>
+<!-- connections -->
+<!-- device -->
+</main><div class="app-footerbar" id="messageBar" hidden>
+ <div class="management-feedback">
+  <div id="message" role="status"></div>
+  <div class="management-save" id="settingsActions" hidden>
+   <span class="hint" id="settingsStatus" role="status"></span>
+   <div class="actions"><button class="btn quiet" id="settingsRevert" type="button">撤回修改</button>
+   <button class="btn primary" id="settingsSave" type="button">保存设置</button></div>
+  </div>
+ </div>
+</div></div>
+<dialog class="confirm-dialog" id="confirmAction" aria-labelledby="confirmTitle" aria-describedby="confirmDetail">
+ <form method="dialog">
+  <h2 id="confirmTitle"></h2>
+  <p id="confirmDetail"></p>
+  <div class="actions">
+   <button class="btn quiet" value="cancel" id="confirmCancel" autofocus>取消</button>
+   <button class="btn primary" value="confirm" id="confirmSubmit"></button>
+  </div>
+ </form>
+</dialog>
+<script>
+/* index script */
+</script></body></html>
