@@ -9,6 +9,12 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
+## [0.3.2] - 2026-12-31
+
+### Changed
+
+- Finer dropdowns: control-panel select menus match the trigger width and gain an 8 px radius with a 1px divider edge, with 36 px rows; only the selected row carries the pale steel-blue fill, a 1 px outline, and 500 weight, while hover is a flat inset tint so the two no longer blur together. Management-page native selects use the same hairline chevron that follows the theme, matching the control panel's look.
+
 ## [0.3.1] - 2026-12-31
 
 ### Fixed
