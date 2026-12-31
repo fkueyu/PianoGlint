@@ -8,11 +8,29 @@
 #include <mbedtls/sha256.h>
 
 #include <algorithm>
-#include <array>
+#include <memory>
+#include <new>
 
 #include "firmware_update_image.h"
 
 namespace {
+
+// Pauses strip output while a flash operation runs and resumes it afterwards.
+class FramePause {
+  public:
+    FramePause(FirmwareUpdateFrameHook pause, FirmwareUpdateFrameHook resume)
+        : resume_(resume) {
+        if (pause) pause();
+    }
+    ~FramePause() {
+        if (resume_) resume_();
+    }
+    FramePause(const FramePause &) = delete;
+    FramePause &operator=(const FramePause &) = delete;
+
+  private:
+    FirmwareUpdateFrameHook resume_;
+};
 
 class Sha256 {
   public:
@@ -67,59 +85,76 @@ size_t firmwareUpdateCapacity() {
 
 const char *installS3Firmware(size_t size, int (*read)(void *, uint8_t *, size_t),
                               void *context, bool (*busy)(), FirmwareUpdateIndicator indicator,
-                              const char *expectedSha256) {
+                              const char *expectedSha256, FirmwareUpdateFrameHook pauseFrames,
+                              FirmwareUpdateFrameHook resumeFrames) {
     const auto *partition = inactiveApp();
     if (!partition) return "设备没有可用的固件更新分区";
     if (size < firmwareImagePrefixSize || size > partition->size) return "固件文件大小无效";
 
-    std::array<uint8_t, 2048> buffer{};
+    // A larger chunk means fewer flash operations, so the progress bar pauses
+    // less often while it writes the image.
+    constexpr size_t chunkSize = 8192;
+    std::unique_ptr<uint8_t[]> buffer(new (std::nothrow) uint8_t[chunkSize]());
+    if (!buffer) return "内存不足，无法开始固件更新";
     size_t received = 0;
     while (received < firmwareImagePrefixSize) {
-        const int count = read(context, buffer.data() + received, firmwareImagePrefixSize - received);
+        const int count = read(context, buffer.get() + received, firmwareImagePrefixSize - received);
         if (count <= 0) return "固件上传中断，请重新上传";
         received += count;
     }
-    if (!validFirmwareImagePrefix(buffer.data(), received, size))
+    if (!validFirmwareImagePrefix(buffer.get(), received, size))
         return "请选择适用于 PianoGlint ESP32-S3 的应用固件 .bin";
     if (busy()) return "请先停止录音、曲目播放或跟弹";
 
     Sha256 hash;
     hash.start();
-    hash.update(buffer.data(), received);
+    hash.update(buffer.get(), received);
 
     esp_ota_handle_t handle;
-    if (esp_ota_begin(partition, OTA_WITH_SEQUENTIAL_WRITES, &handle) != ESP_OK)
-        return "无法开始写入固件，请重试";
+    {
+        FramePause pause(pauseFrames, resumeFrames);
+        if (esp_ota_begin(partition, OTA_WITH_SEQUENTIAL_WRITES, &handle) != ESP_OK)
+            return "无法开始写入固件，请重试";
+    }
     size_t remaining = size;
     uint32_t lastProgressAt = millis();
     for (;;) {
-        if (esp_ota_write(handle, buffer.data(), received) != ESP_OK) {
-            esp_ota_abort(handle);
-            return "固件写入失败，请重试";
+        {
+            FramePause pause(pauseFrames, resumeFrames);
+            if (esp_ota_write(handle, buffer.get(), received) != ESP_OK) {
+                esp_ota_abort(handle);
+                return "固件写入失败，请重试";
+            }
         }
         remaining -= received;
         if (!remaining) break;
         if (indicator && millis() - lastProgressAt >= 100u) {
-            // Let the LED frame finish before the next flash write.
             indicator({FirmwareUpdateStage::Writing, size - remaining, size});
             lastProgressAt = millis();
         }
-        const int count = read(context, buffer.data(), std::min(remaining, buffer.size()));
+        const int count = read(context, buffer.get(), std::min<size_t>(remaining, chunkSize));
         if (count <= 0) {
+            FramePause pause(pauseFrames, resumeFrames);
             esp_ota_abort(handle);
             return "固件上传中断，请重新上传";
         }
-        hash.update(buffer.data(), count);
+        hash.update(buffer.get(), count);
         received = count;
-        if ((remaining & 0xffff) < buffer.size()) vTaskDelay(1);
+        if ((remaining & 0xffff) < chunkSize) vTaskDelay(1);
     }
     if (indicator) indicator({FirmwareUpdateStage::Verifying, size, size});
-    if (esp_ota_end(handle) != ESP_OK) return "固件完整性校验失败，请重新下载发布包";
+    {
+        FramePause pause(pauseFrames, resumeFrames);
+        if (esp_ota_end(handle) != ESP_OK) return "固件完整性校验失败，请重新下载发布包";
+    }
 
     const esp_partition_pos_t position{partition->address, partition->size};
     esp_image_metadata_t image{};
-    if (esp_image_get_metadata(&position, &image) != ESP_OK || image.image_len != size)
-        return "固件文件长度与应用镜像不符";
+    {
+        FramePause pause(pauseFrames, resumeFrames);
+        if (esp_image_get_metadata(&position, &image) != ESP_OK || image.image_len != size)
+            return "固件文件长度与应用镜像不符";
+    }
     if (expectedSha256) {
         uint8_t digest[32];
         hash.finish(digest);
@@ -128,7 +163,10 @@ const char *installS3Firmware(size_t size, int (*read)(void *, uint8_t *, size_t
         if (strcasecmp(actual, expectedSha256) != 0) return "固件校验失败，请重新下载发布包";
     }
     if (busy()) return "请先停止录音、曲目播放或跟弹";
-    if (esp_ota_set_boot_partition(partition) != ESP_OK) return "无法切换启动分区，请重试";
+    {
+        FramePause pause(pauseFrames, resumeFrames);
+        if (esp_ota_set_boot_partition(partition) != ESP_OK) return "无法切换启动分区，请重试";
+    }
     if (indicator) indicator({FirmwareUpdateStage::Complete, size, size});
     return nullptr;
 }

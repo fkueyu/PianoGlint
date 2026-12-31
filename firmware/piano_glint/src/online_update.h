@@ -14,4 +14,6 @@ struct OnlineFirmwareInfo {
 
 // Returns nullptr on success, or a user-facing error message.
 const char *fetchOnlineFirmware(OnlineFirmwareInfo &info);
-const char *installOnlineFirmware(bool (*busy)(), FirmwareUpdateIndicator indicator);
+const char *installOnlineFirmware(bool (*busy)(), FirmwareUpdateIndicator indicator,
+                                  FirmwareUpdateFrameHook pauseFrames = nullptr,
+                                  FirmwareUpdateFrameHook resumeFrames = nullptr);

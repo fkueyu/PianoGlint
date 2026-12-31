@@ -180,7 +180,9 @@ const char *fetchOnlineFirmware(OnlineFirmwareInfo &info) {
     return error;
 }
 
-const char *installOnlineFirmware(bool (*busy)(), FirmwareUpdateIndicator indicator) {
+const char *installOnlineFirmware(bool (*busy)(), FirmwareUpdateIndicator indicator,
+                                  FirmwareUpdateFrameHook pauseFrames,
+                                  FirmwareUpdateFrameHook resumeFrames) {
     if (WiFi.status() != WL_CONNECTED) return "设备尚未连接 Wi-Fi，无法在线更新";
     OnlineFirmwareInfo info;
     if (const char *error = fetchOnlineFirmware(info)) return error;
@@ -196,5 +198,6 @@ const char *installOnlineFirmware(bool (*busy)(), FirmwareUpdateIndicator indica
     if (body.remaining != info.size) return "官网固件大小与清单不一致";
 
     DownloadContext download{&body};
-    return installS3Firmware(info.size, readDownload, &download, busy, indicator, info.sha256);
+    return installS3Firmware(info.size, readDownload, &download, busy, indicator, info.sha256, pauseFrames,
+                            resumeFrames);
 }

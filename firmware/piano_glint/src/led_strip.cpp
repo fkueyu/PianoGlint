@@ -43,6 +43,14 @@ bool LedStrip::begin(const LightSettings &settings) {
 
 bool LedStrip::ready() const { return channel != nullptr; }
 
+void LedStrip::beginFirmwareFlash() {
+    flashPause.store(true, std::memory_order_seq_cst);
+    // Wait for the frame already in flight; one strip frame is at most ~16 ms.
+    for (unsigned waited = 0; !done.load(std::memory_order_seq_cst) && waited < 100; ++waited) delay(1);
+}
+
+void LedStrip::endFirmwareFlash() { flashPause.store(false, std::memory_order_seq_cst); }
+
 void LedStrip::setFirmwareUpdateIndicator(PianoLights &lights, FirmwareUpdateProgress progress) {
     if (progress.stage == FirmwareUpdateStage::Idle) {
         updating = false;
@@ -73,7 +81,7 @@ void LedStrip::setFirmwareUpdateIndicator(PianoLights &lights, FirmwareUpdatePro
 }
 
 void LedStrip::refreshFirmwareUpdate(uint32_t now) {
-    if (!done) return;
+    if (!done.load(std::memory_order_acquire)) return;
     if (updateFrameAt && now - updateFrameAt < firmwareUpdateFrameMs) return;
     updateLevel = firmwareUpdateLevelAdvance(updateLevel, updateTarget);
     const LightRgb color = updateStage == FirmwareUpdateStage::Complete ? LightRgb{0, 16, 6}
@@ -118,7 +126,7 @@ void LedStrip::refresh(PianoLights &lights, uint32_t now, bool testPattern) {
     // faster than the strip can be written, and every rendered frame also
     // advances their rounding phase. Skipping the render keeps the phase
     // in step with the frames that actually reach the LEDs.
-    if (!done) return;
+    if (!done.load(std::memory_order_acquire)) return;
     if (!lights.renderFrame(desired, now, testPattern)) return;
     const size_t count = lights.settings().count;
     const auto order = lights.settings().pixel_order;
@@ -145,22 +153,29 @@ void LedStrip::refresh(PianoLights &lights, uint32_t now, bool testPattern) {
     }
 
 bool LedStrip::transmit(size_t length) {
+    // Dekker handshake with beginFirmwareFlash(): whichever side runs second
+    // sees the other's store, so a frame never starts inside a flash write.
+    if (flashPause.load(std::memory_order_seq_cst)) return false;
+    done.store(false, std::memory_order_seq_cst);
+    if (flashPause.load(std::memory_order_seq_cst)) {
+        done.store(true, std::memory_order_seq_cst);
+        return false;
+    }
     rmt_transmit_config_t config{};
     config.flags.queue_nonblocking = true;
-    done = false;
     const esp_err_t result = rmt_transmit(channel, encoder, wire, length, &config);
     if (result == ESP_OK) {
         ++frames;
         return true;
     }
-    done = true;
+    done.store(true, std::memory_order_release);
     if (!errors) Serial0.printf("LED_WRITE_ERR %s\n", esp_err_to_name(result));
     ++errors;
     return false;
     }
 
 bool IRAM_ATTR LedStrip::onTransDone(rmt_channel_handle_t, const rmt_tx_done_event_data_t *, void *user) {
-    static_cast<LedStrip *>(user)->done = true;
+    static_cast<LedStrip *>(user)->done.store(true, std::memory_order_release);
     return false;
     }
 

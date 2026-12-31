@@ -508,6 +508,7 @@ void startWebManagement() {
                               WebCommand command{WebCommandKind::FirmwareIndicator};
                               command.firmwareProgress = progress;
                               return requestControl(command);
-                          }};
+                          },
+                          [] { ledStrip.beginFirmwareFlash(); }, [] { ledStrip.endFirmwareFlash(); }};
     if (!startS3Web(hooks)) Serial0.println("WEB_INIT_ERR");
 }

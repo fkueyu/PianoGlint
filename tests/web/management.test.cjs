@@ -36,6 +36,11 @@ const document={hidden:false,addEventListener:(name,fn)=>{documentListeners[name
  querySelectorAll:selector=>selector==='[data-page]'?all.filter(n=>n.dataset.page):selector==='[data-open]'?all.filter(n=>n.dataset.open):selector==='.key.selected'?all.filter(n=>n.className.includes('key ')&&n.className.includes('selected')):[],
  querySelector:selector=>{let m=selector.match(/data-hex="([^"]+)"/);if(m)return hexNodes[m[1]];m=selector.match(/data-note="([^"]+)"/);if(m)return all.find(n=>n.dataset.note==m[1]);return null;}};
 assert(html.includes('<body data-transport="usb">'));
+// Select states must not reset background-repeat, or the chevron tiles.
+const styleText = html.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1];
+assert(styleText.includes('background-repeat:no-repeat;background-position:right 10px center;background-size:12px 12px'));
+assert(!/select(:disabled|:focus)[^{]*\{[^}]*\bbackground:/.test(styleText), 'select state rule resets background shorthand');
+assert(styleText.includes('background-color:var(--inset)') && styleText.includes('background-color:var(--pgl-input-bg-focus)'));
 assert(!html.includes('id="lights"') && !html.includes('id="mapping"'),'inline editors must be gone');
 assert.equal(ids['nav-lights'].attrs.href,'/lighting');
 assert.equal(ids['nav-mapping'].attrs.href,'/calibration');

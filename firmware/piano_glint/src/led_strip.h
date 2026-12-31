@@ -3,6 +3,8 @@
 
 #include <Arduino.h>
 #include <driver/rmt_tx.h>
+
+#include <atomic>
 #include "firmware_update.h"
 #include "piano_lights.h"
 
@@ -15,6 +17,12 @@ public:
     bool ready() const;
 
     void setFirmwareUpdateIndicator(PianoLights &lights, FirmwareUpdateProgress progress);
+
+    // Flash writes disable interrupts and would starve the RMT DMA refill
+    // mid-frame, so OTA pauses output around each flash operation and waits
+    // for the frame already on the wire to finish first.
+    void beginFirmwareFlash();
+    void endFirmwareFlash();
 
     // Draw a device state on the last pixel, on top of the light engine frame.
     // Callers pass a colour already scaled by the configured brightness.
@@ -56,7 +64,8 @@ private:
 
     rmt_channel_handle_t channel = nullptr;
     rmt_encoder_handle_t encoder = nullptr;
-    volatile bool done = true;
+    std::atomic<bool> done{true};
+    std::atomic<bool> flashPause{false};
     Waveform waveform;
     size_t lastCount = 0;
     LightColorOrder lastOrder = LightColorOrder::Grb;

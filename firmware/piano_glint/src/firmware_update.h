@@ -14,6 +14,11 @@ struct FirmwareUpdateProgress {
 };
 
 using FirmwareUpdateIndicator = const char *(*)(FirmwareUpdateProgress);
+// Flash writes stall the CPU and interrupts within a few milliseconds, long
+// enough to starve the asynchronous strip transmission (its DMA buffers hold
+// roughly a millisecond of signal). The OTA loop pauses frame output around
+// every flash operation and resumes it afterwards.
+using FirmwareUpdateFrameHook = void (*)();
 
 // Strip position for a progress report, in 1/256 pixel units: pixels lit plus
 // the brightness fraction of the next one. Writing maps the bytes written onto
@@ -46,5 +51,7 @@ size_t firmwareUpdateCapacity();
 // and the boot partition is switched only if the digest matches.
 const char *installS3Firmware(size_t size, int (*read)(void *, uint8_t *, size_t),
                               void *context, bool (*busy)(), FirmwareUpdateIndicator indicator,
-                              const char *expectedSha256 = nullptr);
+                              const char *expectedSha256 = nullptr,
+                              FirmwareUpdateFrameHook pauseFrames = nullptr,
+                              FirmwareUpdateFrameHook resumeFrames = nullptr);
 void finishFirmwareStartup(bool healthy);

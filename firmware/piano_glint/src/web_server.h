@@ -30,6 +30,8 @@ struct WebHooks {
   MidiResult (*exportLibrary)(WebWrite write, void *context) = nullptr;
   MidiResult (*restoreLibrary)(size_t size, MidiRead read, void *context) = nullptr;
   FirmwareUpdateIndicator firmwareUpdateIndicator = nullptr;
+  FirmwareUpdateFrameHook firmwarePauseFrames = nullptr;
+  FirmwareUpdateFrameHook firmwareResumeFrames = nullptr;
 };
 
 bool startS3Web(const WebHooks &hooks);

@@ -73,7 +73,8 @@ esp_err_t startFirmwareUpdate(httpd_req_t *request, const cJSON *body) {
     if (const char *error = hooks.firmwareUpdateIndicator({FirmwareUpdateStage::Starting, 0, 0}))
       return errorResponse(request, "503 Service Unavailable", error);
   }
-  const char *error = installOnlineFirmware(performanceBusy, hooks.firmwareUpdateIndicator);
+  const char *error = installOnlineFirmware(performanceBusy, hooks.firmwareUpdateIndicator,
+                                            hooks.firmwarePauseFrames, hooks.firmwareResumeFrames);
   if (error) {
     if (hooks.firmwareUpdateIndicator) hooks.firmwareUpdateIndicator({FirmwareUpdateStage::Idle});
     return errorResponse(request, "400 Bad Request", error);
@@ -112,7 +113,8 @@ esp_err_t uploadFirmware(httpd_req_t *request, const char *host) {
   }
   UploadRequest context{request, millis(), 90000};
   if (const char *error = installS3Firmware(expected, readUpload, &context, performanceBusy,
-                                            hooks.firmwareUpdateIndicator)) {
+                                            hooks.firmwareUpdateIndicator, nullptr,
+                                            hooks.firmwarePauseFrames, hooks.firmwareResumeFrames)) {
     if (hooks.firmwareUpdateIndicator) hooks.firmwareUpdateIndicator({FirmwareUpdateStage::Idle});
     return reject("400 Bad Request", error);
   }

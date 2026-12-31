@@ -452,7 +452,7 @@ export function buildThemeOverrides(tokens: ThemeTokens): GlobalThemeOverrides {
       caretColorWarning: t('attention'),
     },
     InternalSelectMenu: {
-      borderRadius: t('radius-md'),
+      borderRadius: t('radius-lg'),
       color: t('surface'),
       optionTextColor: t('text'),
       optionTextColorPressed: t('ink'),
@@ -461,12 +461,12 @@ export function buildThemeOverrides(tokens: ThemeTokens): GlobalThemeOverrides {
       optionColorPending: t('inset'),
       optionColorActive: t('accent-fill'),
       optionColorActivePending: t('accent-fill'),
-      optionCheckColor: t('accent'),
+      optionCheckColor: t('action'),
       groupHeaderTextColor: t('muted'),
       actionDividerColor: t('divider'),
       actionTextColor: t('muted'),
       optionFontSizeMedium: '14px',
-      optionHeightMedium: '34px',
+      optionHeightMedium: '36px',
       loadingColor: t('accent'),
     },
     Select: {
