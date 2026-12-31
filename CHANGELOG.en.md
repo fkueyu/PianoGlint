@@ -9,6 +9,12 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
+## [0.4.1] - 2027-01-01
+
+### Fixed
+
+- Fixed the left navigation on the Lighting and Calibration pages not matching the layout on the Presets & pedals, Recording & library, Connections, and Device & backup pages: nav labels inherited each front end's body font (14 px / 1.6 on the Vue page due to Naive UI's global style, 16 px / 1.7 on the management page), so the same menu rendered with different type sizes and row heights. `.app-sidebar` in `web/shared/mast.css` now pins the navigation type to 14 px / 1.6 so both front ends render it identically.
+
 ## [0.4.0] - 2027-01-01
 
 ### Added

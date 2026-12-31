@@ -48,6 +48,11 @@
   padding: 26px 16px;
   background: var(--pgl-surface);
   border-right: 1px solid var(--pgl-divider);
+  /* Pin the type baseline: the Vue page's body is 14px/1.6 from Naive's global
+     style while the management page's body is 16px/1.7, and `.nav a` inherits
+     its font. Without this the same menu renders in two sizes and row heights. */
+  font-size: var(--pgl-text-body);
+  line-height: 1.6;
 }
 .app-main { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; overflow-y: auto }
 .app-footerbar {

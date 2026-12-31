@@ -82,7 +82,7 @@ Body, helper, and button labels keep at least 4.5:1 contrast on the surface they
 
 | Component | Rule |
 | --- | --- |
-| Navigation items | Left-aligned list with 4 px radius; hover uses the inset fill; the current page gets a 2 px vermilion left bar, inset fill, and 600 weight (the F's vertical stroke). |
+| Navigation items | Left-aligned list at 14 px / 1.6 line height (pinned on `.app-sidebar` in `mast.css` so it cannot follow either front end's body size) with 4 px radius; hover uses the inset fill; the current page gets a 2 px vermilion left bar, inset fill, and 600 weight (the F's vertical stroke). |
 | Theme and language buttons | 28 px rounded squares (6 px radius), white fill with a 1px outline; hover uses the inset fill. |
 | Form controls | Inputs, selects, and textareas use 6 px radius; slider fill and checked switches use solid steel blue; segmented radio outer ends use 6 px radius. |
 | Dialogs and alerts | Dialog: 8 px radius, white, `0 12px 32px` shadow, 20 px / 600 title; overlay `rgba(26, 26, 46, 0.32)`; alerts 6 px radius, tags 4 px radius. |
