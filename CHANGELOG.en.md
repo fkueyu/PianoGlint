@@ -9,10 +9,11 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-31
 
 ### Changed
 
+- The control panel and management page now use the F-pattern layout style: `#F8F9FA` paper, `#1A1A2E` ink headings, vermilion for the single high-emphasis accent (primary CTA and the current navigation bar), steel blue for links and controls, with 1px cool hairlines and 8 px card radii. Gradients, washes, frosted glass, and resting shadows are gone; headings move to bold sans and the layout scans top-left. Dark mode mirrors it on ink paper. Both front ends share the tokens in `web/shared/theme.css`. The palette, scale, materials, and component skins are documented under "Visual tokens" in `docs/interface-design.en.md`.
 - The device serves the management page at the fixed mDNS address `pianoglint.local`; the Connections page shows that address plus a QR code for the current one, so a new router lease no longer means reading the serial log.
 - When the saved Wi-Fi network keeps failing, the last LED blinks red while the device retries with backoff, explaining why the management page is missing. First-time setup and a deliberate shutdown stay dark.
 - Standby animations now include Wave, Lava lamp, Color ripple, Stardust, Fireworks, and Rainbow cycle. Rainbow cycle always uses rainbow colors; the others keep the configured standby color source.
@@ -41,6 +42,7 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 ### Fixed
 
 - Saving light settings no longer resets the device and drops the change (for example after editing the LED count). The save path stops re-reading and parsing the settings file and takes its snapshots only after the write, keeping peak memory within the device's free heap.
+- The sustain pedal (CC64) played during App audition is now recorded: it lands on the cue channel as a standard controller event without touching the piano's channels, so playback keeps the sustain it was played with.
 
 ## [0.1.1] - 2026-11-25
 

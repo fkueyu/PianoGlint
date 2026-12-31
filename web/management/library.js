@@ -350,10 +350,11 @@ function fillLibraryParts(data){
 }
 function chartIsDark(){return document.documentElement?.dataset.theme==='dark';}
 const chartColors={
- light:{lane:'#edf3f9',sharpLane:'#dce6f1',sharpKey:'#33475c',lightKey:'#ffffff',
-  guide:'#9dafc2',note:'#245ca2',played:'#15765b',dim:'#8294a9',grid:'#c8d3de',shade:'#e4eaf1'},
- dark:{lane:'#1b2632',sharpLane:'#253447',sharpKey:'#10161e',lightKey:'#acbac8',
-  guide:'#7891ab',note:'#8ebdf8',played:'#7fc3a2',dim:'#667d94',grid:'#465b71',shade:'#263447'},
+ // F-pattern chart: cool paper lanes, ink keys, steel-blue notes, pine played marks.
+ light:{lane:'#f1f3f5',sharpLane:'#e6eaf0',sharpKey:'#1a1a2e',lightKey:'#ffffff',
+  guide:'#9aa7b8',note:'#457b9d',played:'#1f7a70',dim:'#8a93a3',grid:'#d5dbe5',shade:'#e8edf3'},
+ dark:{lane:'#1b1d2d',sharpLane:'#242739',sharpKey:'#0b0c15',lightKey:'#cfd5e2',
+  guide:'#63708a',note:'#7fb3d3',played:'#4fc3b4',dim:'#6c7890',grid:'#333950',shade:'#262a3d'},
 };
 window.addEventListener('pianoglint-theme',()=>{
  const data=libraryRoll?.data;

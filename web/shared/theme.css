@@ -1,57 +1,91 @@
-/* Shared by the Vue control panel and the embedded S3 management page. */
+/* Shared by the Vue control panel and the embedded S3 management page.
+   F-pattern layout: paper ground, dark ink headings, one vermilion accent,
+   steel blue for links and controls. Separation comes from 1px cool hairlines
+   and spacing — no gradients, washes, glass blur or resting shadows.
+   Emphasis stays at the top-left of each block; body copy is left-aligned. */
 :root {
   color-scheme: light;
-  --pgl-canvas: #f7f8fa;
+  --pgl-canvas: #f8f9fa;
   --pgl-surface: #ffffff;
-  --pgl-inset: #f1f3f6;
-  --pgl-divider: #e4e8ed;
-  --pgl-control-border: #cdd5de;
-  --pgl-ink: #1a212a;
-  --pgl-text: #394453;
-  --pgl-muted: #576474;
-  --pgl-disabled: #687687;
-  --pgl-action: #304b63;
-  --pgl-action-hover: #3e5c77;
-  --pgl-action-active: #253c51;
+  --pgl-inset: #f1f3f5;
+  --pgl-divider: #e2e8f0;
+  --pgl-control-border: #cbd5e1;
+  --pgl-control-border-hover: #94a3b8;
+  --pgl-ink: #1a1a2e;
+  --pgl-text: #2e3242;
+  --pgl-muted: #5f6877;
+  --pgl-disabled: #9aa2ae;
+  /* Vermilion is the single high-emphasis colour: primary CTA fills, the
+     current-page bar and must-scan markers. Button fills use the deeper step
+     so white labels keep 4.5:1 or better. */
+  --pgl-vermilion: #e63946;
+  --pgl-primary: #d02b3a;
+  --pgl-primary-hover: #b82331;
+  --pgl-primary-active: #a11f2b;
   --pgl-on-action: #ffffff;
   --pgl-on-danger: #ffffff;
-  --pgl-accent: #4c6d89;
-  --pgl-accent-outline: #bccbda;
-  --pgl-accent-fill: #eaf0f6;
-  --pgl-success: #286047;
-  --pgl-success-fill: #eaf3ee;
-  --pgl-attention: #845620;
-  --pgl-attention-fill: #faf2e6;
-  --pgl-danger: #a03748;
-  --pgl-danger-fill: #fcf0f2;
-  --pgl-danger-border: #e1bfc4;
-  /* Type scale: one step per role, shared by both front-ends. */
+  /* Steel blue: links, secondary headings and form controls. The text step is
+     one notch deeper than #457B9D so small copy stays above 4.5:1 on paper. */
+  --pgl-action: #3a6a89;
+  --pgl-action-hover: #305a73;
+  --pgl-action-active: #274b60;
+  --pgl-accent: #457b9d;
+  --pgl-accent-outline: #a9c3d5;
+  --pgl-accent-fill: #edf3f7;
+  --pgl-success: #1f7a70;
+  --pgl-success-fill: #e6f4f2;
+  --pgl-attention: #8a6414;
+  --pgl-attention-fill: #fbf3df;
+  --pgl-danger: #c22a38;
+  --pgl-danger-fill: #fdecee;
+  --pgl-danger-border: #f0b9bf;
+  /* Flat surfaces: white cards on paper, one cool hairline, no decoration. */
+  --pgl-card-border: #e2e8f0;
+  --pgl-glass-bg: #ffffff;
+  --pgl-bar-bg: #ffffff;
+  --pgl-input-bg: #ffffff;
+  --pgl-input-bg-focus: #ffffff;
+  --pgl-input-border: #cbd5e1;
+  --pgl-input-border-hover: #94a3b8;
+  --pgl-input-border-focus: #457b9d;
+  --pgl-button-bg: #ffffff;
+  --pgl-button-border: #cbd5e1;
+  /* Selection is the sand inline highlight: translucent, no radius. */
+  --pgl-selection: rgba(233, 196, 106, 0.45);
+  --pgl-focus-glow: 0 0 0 3px rgba(69, 123, 157, 0.18);
+  --pgl-shadow-card: none;
+  --pgl-shadow-card-hover: 0 2px 8px rgba(26, 26, 46, 0.06);
+  --pgl-shadow-hover: 0 12px 32px rgba(26, 26, 46, 0.14);
+  --pgl-shadow-button: none;
+  --pgl-shadow-button-hover: none;
+  --pgl-shadow-button-active: none;
+  /* Type: Inter plus system fallbacks, one family for the whole product.
+     Six sizes (12, 14, 16, 20, 28–36), three leadings, weight does the rest. */
   --pgl-text-xs: 12px;
-  --pgl-text-sm: 13px;
+  --pgl-text-sm: 12px;
   --pgl-text-body: 14px;
-  --pgl-text-base: 15px;
+  --pgl-text-base: 16px;
   --pgl-text-md: 16px;
   --pgl-text-lg: 20px;
-  --pgl-text-xl: clamp(25px, 3vw, 34px);
-  --pgl-leading-display: 1.3;
-  --pgl-leading-snug: 1.4;
-  --pgl-leading-base: 1.55;
-  --pgl-font-stack: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --pgl-text-xl: clamp(28px, 3.4vw, 36px);
+  --pgl-leading-display: 1.15;
+  --pgl-leading-snug: 1.3;
+  --pgl-leading-base: 1.7;
+  --pgl-font-stack: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --pgl-font-display: var(--pgl-font-stack);
   /* Spacing on a 4 px base; the semantic gaps below alias the common steps. */
-  --pgl-brand-size: 22px;
-  --pgl-brand-logo: 26px;
-  --pgl-nav-active-bg: var(--pgl-ink);
-  --pgl-nav-active-fg: #ffffff;
+  --pgl-brand-size: 20px;
+  --pgl-brand-logo: 24px;
   --pgl-space-1: 4px;
   --pgl-space-2: 8px;
   --pgl-space-3: 12px;
   --pgl-space-4: 16px;
   --pgl-space-5: 24px;
   --pgl-space-6: 32px;
-  --pgl-radius-sm: 6px;
-  --pgl-radius-md: 8px;
-  --pgl-radius-lg: 12px;
-  --pgl-radius-pill: 999px;
+  --pgl-space-7: 48px;
+  --pgl-radius-sm: 4px;
+  --pgl-radius-md: 6px;
+  --pgl-radius-lg: 8px;
   --pgl-control-height: 36px;
   --pgl-heading-top: var(--pgl-space-5);
   --pgl-action-height: 44px;
@@ -65,8 +99,18 @@
   --pgl-page-gutter: clamp(16px, 3vw, 32px);
   --pgl-card-padding: 20px;
   --pgl-card-gap: 16px;
-  --pgl-button-gutter: 15px;
+  --pgl-button-gutter: 16px;
+  --pgl-long-section-gap: 48px;
 }
+
+html { background-color: var(--pgl-canvas) }
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--pgl-text);
+  font-family: var(--pgl-font-stack);
+}
+::selection { background: var(--pgl-selection) }
 
 @media (max-width: 680px), (any-pointer: coarse) {
   :root { --pgl-control-height: var(--pgl-action-height) }
@@ -75,36 +119,55 @@
   :root { --pgl-heading-top: var(--pgl-space-4) }
 }
 
-/* Night practice: the same token names, darker surfaces. Both front-ends read
-   these tokens, so no component needs a dark-specific rule. The resolved theme
-   is set on <html data-theme> by the inline boot script and theme-mode.js. */
+/* Night practice: the same flat rhythm on deep ink paper. Token names stay
+   identical, so no component carries a dark-only rule. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --pgl-nav-active-bg: #2b3947;
-  --pgl-nav-active-fg: #f3f7fb;
-  --pgl-canvas: #11161c;
-  --pgl-surface: #171e26;
-  --pgl-inset: #1e2630;
-  --pgl-divider: #27313c;
-  --pgl-control-border: #36424f;
-  --pgl-ink: #eef2f6;
-  --pgl-text: #cfd8e2;
-  --pgl-muted: #9aa7b5;
-  --pgl-disabled: #7c8896;
-  --pgl-action: #7fa3c2;
-  --pgl-action-hover: #93b6d2;
-  --pgl-action-active: #6a8dab;
-  --pgl-on-action: #11161c;
-  --pgl-on-danger: #2b1a1f;
-  --pgl-accent: #8fb2cd;
-  --pgl-accent-outline: #33475a;
-  --pgl-accent-fill: #1b2836;
-  --pgl-success: #7fc3a2;
-  --pgl-success-fill: #16241d;
-  --pgl-attention: #e0b071;
-  --pgl-attention-fill: #2a2113;
-  --pgl-danger: #ef8fa1;
-  --pgl-danger-fill: #2b1a1f;
-  --pgl-danger-border: #5a2f37;
+  --pgl-canvas: #12131f;
+  --pgl-surface: #1b1d2d;
+  --pgl-inset: #232639;
+  --pgl-divider: #2e3348;
+  --pgl-control-border: #3b4159;
+  --pgl-control-border-hover: #55607e;
+  --pgl-ink: #f2f3f8;
+  --pgl-text: #dcdfe9;
+  --pgl-muted: #a7aec0;
+  --pgl-disabled: #7a8298;
+  --pgl-vermilion: #ff6b78;
+  --pgl-primary: #ff6b78;
+  --pgl-primary-hover: #ff8590;
+  --pgl-primary-active: #f25d6a;
+  --pgl-on-action: #1c1116;
+  --pgl-on-danger: #1c1116;
+  --pgl-action: #8ab6d4;
+  --pgl-action-hover: #9cc4de;
+  --pgl-action-active: #74a3c4;
+  --pgl-accent: #8ab6d4;
+  --pgl-accent-outline: #3f5873;
+  --pgl-accent-fill: #223247;
+  --pgl-success: #5ac9bb;
+  --pgl-success-fill: #173331;
+  --pgl-attention: #f0cf7f;
+  --pgl-attention-fill: #332b1a;
+  --pgl-danger: #ff8a94;
+  --pgl-danger-fill: #3a1f29;
+  --pgl-danger-border: #5e2f38;
+  --pgl-card-border: #2f3448;
+  --pgl-glass-bg: #1b1d2d;
+  --pgl-bar-bg: #1b1d2d;
+  --pgl-input-bg: #1b1d2d;
+  --pgl-input-bg-focus: #202336;
+  --pgl-input-border: #3b4159;
+  --pgl-input-border-hover: #4b5370;
+  --pgl-input-border-focus: #8ab6d4;
+  --pgl-button-bg: #1b1d2d;
+  --pgl-button-border: #3b4159;
+  --pgl-selection: rgba(240, 207, 127, 0.30);
+  --pgl-focus-glow: 0 0 0 3px rgba(138, 182, 212, 0.24);
+  --pgl-shadow-card: none;
+  --pgl-shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --pgl-shadow-hover: 0 16px 40px rgba(0, 0, 0, 0.50);
+  --pgl-shadow-button: none;
+  --pgl-shadow-button-hover: none;
+  --pgl-shadow-button-active: none;
 }
-

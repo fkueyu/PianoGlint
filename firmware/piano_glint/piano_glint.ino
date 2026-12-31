@@ -118,6 +118,11 @@ void receiveAppMidi(BleMidiDecoder &input, const uint8_t *packet, size_t size) {
             if (playbackState == PlaybackState::Playing) appTookOver = true;
             if ((message.status & 0xf0) == 0x90 && message.second)
                 appNoteVelocity[message.first] = message.second, appNoteVelocityAt[message.first] = now;
+            // App playback pedal arrives as standard CC64. Record it on the cue
+            // channel so a saved audition keeps the sustain it was played with,
+            // without touching the physical piano's channels.
+            if ((message.status & 0xf0) == 0xb0 && message.first == 64)
+                recorder.feed({uint8_t(0xb0 | 15), 64, message.second}, now);
             monitor.add(MidiMonitor::Source::App, message, now);
             if (usbRouting == UsbRouting::Enabled)
                 enqueueMidi(toPiano, usbQueueStats, missingUsbReleases, message, now);

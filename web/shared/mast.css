@@ -3,8 +3,15 @@
    headers can never drift apart; both render the same markup:
      .mast-brand > img.mast-logo + b, and a .mast-status chip. */
 .mast-brand { display: flex; align-items: center; gap: 9px; white-space: nowrap }
-.mast-logo { width: var(--pgl-brand-logo); height: var(--pgl-brand-logo); border-radius: var(--pgl-radius-md); display: block; flex: none }
-.mast-brand b { font-size: var(--pgl-brand-size); line-height: 1; letter-spacing: -.02em; color: var(--pgl-ink) }
+.mast-logo { width: var(--pgl-brand-logo); height: var(--pgl-brand-logo); border-radius: var(--pgl-radius-sm); display: block; flex: none }
+.mast-brand b {
+  font-family: var(--pgl-font-stack);
+  font-size: var(--pgl-brand-size);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: var(--pgl-ink);
+}
 .mast-status {
   margin: 0 0 0 auto;
   max-width: 13rem;
@@ -61,14 +68,15 @@
   max-width: 100%;
   font-size: var(--pgl-text-xs);
 }
-.nav { display: grid; gap: 7px }
+.nav { display: grid; gap: 4px }
 .nav a {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   border: 0;
-  border-radius: var(--pgl-radius-md);
-  padding: 13px 15px;
+  border-left: 2px solid transparent;
+  border-radius: var(--pgl-radius-sm);
+  padding: 10px 12px 10px 14px;
   background: none;
   color: var(--pgl-muted);
   font: inherit;
@@ -76,13 +84,17 @@
   text-align: left;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
-.nav a:hover { color: var(--pgl-ink) }
+.nav a:hover { color: var(--pgl-ink); background: var(--pgl-inset) }
 .nav a[aria-current="page"] {
-  background: var(--pgl-nav-active-bg);
-  color: var(--pgl-nav-active-fg);
+  border-left-color: var(--pgl-vermilion);
+  border-radius: 0 var(--pgl-radius-sm) var(--pgl-radius-sm) 0;
+  background: var(--pgl-inset);
+  color: var(--pgl-ink);
+  font-weight: 600;
 }
-.nav a:focus-visible { outline: 3px solid var(--pgl-accent); outline-offset: 2px }
+.nav a:focus-visible { outline: 2px solid var(--pgl-accent); outline-offset: 2px }
 .sidebottom {
   display: flex;
   align-items: center;
@@ -105,14 +117,15 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1px solid var(--pgl-divider);
-  border-radius: var(--pgl-radius-sm);
-  background: var(--pgl-inset);
+  border: 1px solid var(--pgl-button-border);
+  border-radius: var(--pgl-radius-md);
+  background: var(--pgl-surface);
   color: var(--pgl-muted);
   cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
-.theme-toggle:hover { color: var(--pgl-ink); border-color: var(--pgl-control-border) }
-.theme-toggle:focus-visible { outline: 3px solid var(--pgl-accent); outline-offset: 2px }
+.theme-toggle:hover { color: var(--pgl-ink); background: var(--pgl-inset); border-color: var(--pgl-control-border-hover) }
+.theme-toggle:focus-visible { outline: 2px solid var(--pgl-accent); outline-offset: 2px }
 .theme-icon {
   flex: none;
   width: 15px;
@@ -129,15 +142,16 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1px solid var(--pgl-divider);
-  border-radius: var(--pgl-radius-sm);
-  background: var(--pgl-inset);
+  border: 1px solid var(--pgl-button-border);
+  border-radius: var(--pgl-radius-md);
+  background: var(--pgl-surface);
   color: var(--pgl-muted);
-  font: 700 11px/1 var(--pgl-font-stack);
+  font: 600 11px/1 var(--pgl-font-stack);
   cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
-.lang-toggle:hover { color: var(--pgl-ink); border-color: var(--pgl-control-border) }
-.lang-toggle:focus-visible { outline: 3px solid var(--pgl-accent); outline-offset: 2px }
+.lang-toggle:hover { color: var(--pgl-ink); background: var(--pgl-inset); border-color: var(--pgl-control-border-hover) }
+.lang-toggle:focus-visible { outline: 2px solid var(--pgl-accent); outline-offset: 2px }
 .theme-toggle[data-theme-mode="system"] {
   --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='2'/%3E%3Cpath d='M9 20h6M12 16v4'/%3E%3C/svg%3E")
 }
@@ -157,13 +171,17 @@
   justify-content: space-between;
   gap: 8px 12px;
   min-height: var(--pgl-action-height);
-  margin-bottom: var(--pgl-space-4);
+  margin-bottom: var(--pgl-space-5);
+  padding-bottom: var(--pgl-space-3);
+  border-bottom: 1px solid var(--pgl-divider);
 }
 .page-heading h1 {
+  font-family: var(--pgl-font-stack);
   font-size: var(--pgl-text-xl);
-  line-height: var(--pgl-leading-display);
-  letter-spacing: -.035em;
   font-weight: 700;
+  line-height: var(--pgl-leading-display);
+  letter-spacing: -.02em;
+  color: var(--pgl-ink);
   margin: 0;
 }
 

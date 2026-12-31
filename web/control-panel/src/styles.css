@@ -5,7 +5,7 @@
   --el-bg-color: var(--pgl-surface);
   --el-bg-color-page: var(--pgl-canvas);
   --el-bg-color-overlay: var(--pgl-surface);
-  --el-mask-color: rgba(255, 255, 255, 0.9);
+  --el-mask-color: rgba(26, 26, 46, 0.32);
   --el-fill-color: var(--pgl-inset);
   --el-fill-color-light: var(--pgl-inset);
   --el-fill-color-lighter: var(--pgl-canvas);
@@ -26,18 +26,18 @@
   --el-color-primary-light-9: var(--pgl-accent-fill);
   --el-color-primary-dark-2: var(--pgl-action-active);
   --el-color-success: var(--pgl-success);
-  --el-color-success-light-5: #91b4a2;
-  --el-color-success-light-8: #c9ddd2;
+  --el-color-success-light-5: #7db8b0;
+  --el-color-success-light-8: #cfe9e5;
   --el-color-success-light-9: var(--pgl-success-fill);
   --el-color-warning: var(--pgl-attention);
-  --el-color-warning-light-5: #bca075;
-  --el-color-warning-light-8: #ebdac2;
+  --el-color-warning-light-5: #c9a35c;
+  --el-color-warning-light-8: #f0dfb8;
   --el-color-warning-light-9: var(--pgl-attention-fill);
   --el-color-danger: var(--pgl-danger);
-  --el-color-danger-light-8: #edd2d8;
+  --el-color-danger-light-8: #f7cfd4;
   --el-color-danger-light-9: var(--pgl-danger-fill);
   --el-color-error: var(--pgl-danger);
-  --el-color-error-light-8: #edd2d8;
+  --el-color-error-light-8: #f7cfd4;
   --el-color-error-light-9: var(--pgl-danger-fill);
   --el-color-info: var(--pgl-muted);
   --el-color-info-light-8: var(--pgl-divider);
@@ -50,13 +50,98 @@
 
 *, *::before, *::after { box-sizing: border-box }
 body { margin: 0 }
-h1, h2 { margin: 0 }
-h1 { font-size: var(--pgl-text-xl); letter-spacing: -.035em; line-height: var(--pgl-leading-display) }
-h2 { font-size: var(--pgl-text-lg); line-height: var(--pgl-leading-snug) }
+h1, h2 { margin: 0; font-family: var(--pgl-font-stack); font-weight: 600 }
+h1 { font-size: var(--pgl-text-xl); font-weight: 700; letter-spacing: -.02em; line-height: var(--pgl-leading-display) }
+h2 { font-size: var(--pgl-text-lg); letter-spacing: -.01em; line-height: var(--pgl-leading-snug) }
 .piano-key:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: -3px; z-index: 2 }
 
+/* F-pattern skin for Element Plus: flat white controls on paper, one cool
+   hairline, small radii, fast 150 ms feedback. Vermilion is reserved for the
+   primary CTA; steel blue marks focus, selection and toggled controls. */
+.el-button {
+  --el-button-bg-color: var(--pgl-button-bg);
+  --el-button-border-color: var(--pgl-button-border);
+  --el-button-text-color: var(--pgl-ink);
+  --el-button-hover-text-color: var(--pgl-ink);
+  --el-button-hover-bg-color: var(--pgl-inset);
+  --el-button-hover-border-color: var(--pgl-control-border-hover);
+  --el-button-active-text-color: var(--pgl-ink);
+  --el-button-active-border-color: var(--pgl-control-border-hover);
+  --el-button-active-bg-color: var(--pgl-inset);
+  border-radius: var(--pgl-radius-md);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.el-button--primary:not(.is-disabled):not(.is-text):not(.is-link) {
+  background-color: var(--pgl-primary);
+  border-color: var(--pgl-primary);
+  color: var(--pgl-on-action);
+}
+.el-button--primary:not(.is-disabled):not(.is-text):not(.is-link):hover {
+  background-color: var(--pgl-primary-hover);
+  border-color: var(--pgl-primary-hover);
+  color: var(--pgl-on-action);
+}
+.el-button--primary:not(.is-disabled):not(.is-text):not(.is-link):active {
+  background-color: var(--pgl-primary-active);
+  border-color: var(--pgl-primary-active);
+  color: var(--pgl-on-action);
+}
+.el-input__wrapper, .el-textarea__inner {
+  background-color: var(--pgl-input-bg);
+  border-radius: var(--pgl-radius-md);
+  box-shadow: 0 0 0 1px var(--pgl-input-border) inset;
+  transition: box-shadow .15s ease, background-color .15s ease;
+}
+.el-input__wrapper:hover, .el-textarea__inner:hover { box-shadow: 0 0 0 1px var(--pgl-input-border-hover) inset }
+.el-input__wrapper.is-focus, .el-textarea__inner:focus {
+  background-color: var(--pgl-input-bg-focus);
+  box-shadow: 0 0 0 1px var(--pgl-input-border-focus) inset, var(--pgl-focus-glow);
+}
+.el-select__wrapper {
+  background-color: var(--pgl-input-bg);
+  border-radius: var(--pgl-radius-md);
+  box-shadow: 0 0 0 1px var(--pgl-input-border) inset;
+  transition: box-shadow .15s ease, background-color .15s ease;
+}
+.el-select__wrapper.is-hovering:not(.is-focused) { box-shadow: 0 0 0 1px var(--pgl-input-border-hover) inset }
+.el-select__wrapper.is-focused {
+  background-color: var(--pgl-input-bg-focus);
+  box-shadow: 0 0 0 1px var(--pgl-input-border-focus) inset, var(--pgl-focus-glow);
+}
+.el-select__wrapper.is-disabled { background-color: var(--pgl-inset); box-shadow: 0 0 0 1px var(--pgl-divider) inset }
+.el-slider__bar { background-color: var(--pgl-action) }
+.el-slider__button { border-color: var(--pgl-action) }
+.el-switch.is-checked .el-switch__core { background-color: var(--pgl-action); border-color: var(--pgl-action) }
+.el-radio-button__inner {
+  background: var(--pgl-surface);
+  border-color: var(--pgl-button-border);
+  color: var(--pgl-ink);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.el-radio-button:first-child .el-radio-button__inner { border-radius: var(--pgl-radius-md) 0 0 var(--pgl-radius-md) }
+.el-radio-button:last-child .el-radio-button__inner { border-radius: 0 var(--pgl-radius-md) var(--pgl-radius-md) 0 }
+.el-card {
+  --el-card-border-color: var(--pgl-card-border);
+  --el-card-border-radius: var(--pgl-radius-lg);
+  --el-card-bg-color: var(--pgl-surface);
+  box-shadow: var(--pgl-shadow-card);
+  transition: box-shadow .15s ease;
+}
+.el-card:hover { box-shadow: var(--pgl-shadow-card-hover) }
+.el-dialog {
+  --el-dialog-bg-color: var(--pgl-surface);
+  --el-dialog-border-radius: var(--pgl-radius-lg);
+  box-shadow: var(--pgl-shadow-hover);
+}
+.el-dialog__title { font-family: var(--pgl-font-stack); font-size: var(--pgl-text-lg); font-weight: 600; letter-spacing: -.01em; color: var(--pgl-ink) }
+.el-alert { border-radius: var(--pgl-radius-md) }
+.el-tag { border-radius: var(--pgl-radius-sm) }
+@media (prefers-reduced-motion: reduce) {
+  .el-button, .el-input__wrapper, .el-select__wrapper, .el-card { transition: none }
+}
+
 .shell-width { width: 100%; max-width: var(--workstation-width); margin-inline: auto; padding-inline: var(--page-gutter) }
-.app-main { background: var(--pgl-canvas) }
+.app-main { background: transparent }
 /* The panel pages scroll their content, not the save bar. */
 .app-main--panel { display: flex; flex-direction: column; overflow: hidden; container-type: inline-size }
 .settings-view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden }
@@ -95,13 +180,13 @@ h2 { font-size: var(--pgl-text-lg); line-height: var(--pgl-leading-snug) }
    no header rule. Card titles get a little extra room above so they never
    crowd the top edge; the management panels mirror the inset and gap. */
 .keyboard-card, .editor {
-  --el-card-border-color: var(--pgl-divider);
-  --el-card-border-radius: var(--pgl-radius-md);
+  --el-card-border-color: var(--pgl-card-border);
+  --el-card-border-radius: var(--pgl-radius-lg);
   --el-card-padding: var(--pgl-card-padding);
 }
 .keyboard-card { margin-bottom: var(--pgl-section-gap) }
 .keyboard-card .el-card__header, .editor .el-card__header {
-  padding: var(--pgl-space-5) var(--pgl-card-padding) var(--pgl-card-gap);
+  padding: var(--pgl-card-padding) var(--pgl-card-padding) var(--pgl-card-gap);
   border-bottom: 0;
 }
 .keyboard-card .el-card__body, .editor .el-card__body {
@@ -115,10 +200,10 @@ h2 { font-size: var(--pgl-text-lg); line-height: var(--pgl-leading-snug) }
 .piano-scroll { overflow-x: auto; padding-bottom: 3px; overscroll-behavior-x: contain }
 .piano-layout { min-width: 725px }
 .piano {
-  --piano-natural: #fdfefe;
-  --piano-accidental: #293747;
-  --piano-edge: #a5b2c1;
-  --piano-label: #394453;
+  --piano-natural: #ffffff;
+  --piano-accidental: #1a1a2e;
+  --piano-edge: #cbd5e1;
+  --piano-label: #1a1a2e;
   --piano-on-held: #ffffff;
   position: relative;
   height: 95px;
@@ -187,7 +272,7 @@ h2 { font-size: var(--pgl-text-lg); line-height: var(--pgl-leading-snug) }
   height: auto;
   padding: 0;
   border-top: 1px solid var(--pgl-divider);
-  background: var(--pgl-surface);
+  background: var(--pgl-bar-bg);
   max-height: 38dvh;
   overflow: auto;
 }
@@ -248,9 +333,10 @@ h2 { font-size: var(--pgl-text-lg); line-height: var(--pgl-leading-snug) }
   align-items: center;
   gap: 7px;
   min-height: 40px;
-  padding: 3px 8px 3px 3px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: var(--el-border-radius-base);
+  padding: 3px 10px 3px 3px;
+  border: 1px solid var(--pgl-input-border);
+  border-radius: var(--pgl-radius-md);
+  background: var(--pgl-input-bg);
   line-height: 1.25;
 }
 .light-color .el-color-picker { display: inline-flex; align-items: center; height: auto }
@@ -281,9 +367,10 @@ h2 { font-size: var(--pgl-text-lg); line-height: var(--pgl-leading-snug) }
   inset-block-start: 0;
   z-index: 3;
   padding-block: var(--pgl-heading-top) var(--pgl-space-3);
-  background: var(--pgl-canvas);
+  border-bottom: 1px solid var(--pgl-divider);
+  background: var(--pgl-bar-bg);
 }
-.lighting-toolbar .page-heading { margin-bottom: 0 }
+.lighting-toolbar .page-heading { margin-bottom: 0; padding-bottom: 0; border-bottom: 0 }
 .lighting-card:focus-visible { outline: 2px solid var(--pgl-accent); outline-offset: 2px }
 
 @container (max-width: 700px) {
@@ -298,18 +385,18 @@ h2 { font-size: var(--pgl-text-lg); line-height: var(--pgl-leading-snug) }
 /* Element Plus's pastel ramps are tuned for a white page. Keep the same tags
    and alerts readable on the night canvas instead of leaving them white. */
 :root[data-theme="dark"] {
-  --el-mask-color: rgba(0, 0, 0, 0.65);
-  --el-color-success-light-5: #50796a;
-  --el-color-success-light-8: #3c5851;
-  --el-color-warning-light-5: #856e4f;
-  --el-color-warning-light-8: #5d5140;
-  --el-color-danger-light-8: #614651;
-  --el-color-error-light-8: #614651;
+  --el-mask-color: rgba(8, 9, 16, 0.65);
+  --el-color-success-light-5: #3f8a80;
+  --el-color-success-light-8: #2c554f;
+  --el-color-warning-light-5: #8a7444;
+  --el-color-warning-light-8: #5a4c2c;
+  --el-color-danger-light-8: #5c353d;
+  --el-color-error-light-8: #5c353d;
 }
 :root[data-theme="dark"] .piano {
-  --piano-natural: #b6c2ce;
-  --piano-accidental: #18222f;
-  --piano-edge: #657489;
-  --piano-label: #263446;
-  --piano-on-held: #16241d;
+  --piano-natural: #c9d0dc;
+  --piano-accidental: #0c0d16;
+  --piano-edge: #3a4157;
+  --piano-label: #1a1a2e;
+  --piano-on-held: #0c1f1c;
 }

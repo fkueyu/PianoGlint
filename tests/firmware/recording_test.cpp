@@ -87,6 +87,23 @@ void testAppCues() {
     assert(recorder.discard(150, state.take).code == 200);
 }
 
+void testAppPedal() {
+    MidiRecorder recorder;
+    recorder.begin(true);
+    assert(recorder.start(0, true).code == 200);
+    recorder.feed({0x9f, 60, 100}, 10);
+    recorder.feed({0xbf, 64, 127}, 20);  // App pedal lands on the cue channel.
+    recorder.feed({0xbf, 64, 0}, 30);
+    recorder.feed({0x8f, 60, 0}, 40);
+    assert(recorder.stop(50).code == 200);
+    const auto midi = readMidi(LittleFS.root + "/pgl-last.mid");
+    const std::vector<uint8_t> pedalOn{0xbf, 64, 127};
+    const std::vector<uint8_t> pedalOff{0xbf, 64, 0};
+    assert(std::search(midi.begin(), midi.end(), pedalOn.begin(), pedalOn.end()) != midi.end());
+    assert(std::search(midi.begin(), midi.end(), pedalOff.begin(), pedalOff.end()) != midi.end());
+    assert(std::remove((LittleFS.root + "/pgl-last.mid").c_str()) == 0);
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2);
     LittleFS.root = argv[1];
@@ -155,4 +172,5 @@ int main(int argc, char **argv) {
     assert(std::remove(last.c_str()) == 0);
     testAppCues();
     testDiscard();
+    testAppPedal();
 }

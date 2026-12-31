@@ -71,7 +71,7 @@ function removeStop(index: number) {
 
 <style scoped>
 .gradient-editor { width: 100%; line-height: 1.4 }
-.gradient-ramp { height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px #0002 }
+.gradient-ramp { height: 12px; border-radius: var(--pgl-radius-sm); box-shadow: inset 0 0 0 1px var(--pgl-control-border) }
 .gradient-range { display: flex; justify-content: space-between; margin: 4px 0 8px }
 .gradient-stop { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pgl-action-gap); margin-bottom: var(--pgl-action-gap) }
 .gradient-stop .el-select { flex: 1 1 86px; max-width: 140px; min-width: 0 }

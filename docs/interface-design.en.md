@@ -28,15 +28,65 @@ These rules cover the device console's six entry points. PianoGlint is used at t
 
 ## Visual tokens
 
-Type sizes, spacing, radii, and status colors live in [theme.css](../web/shared/theme.css); shared navigation and page headings live in [mast.css](../web/shared/mast.css). Element Plus controls use the same semantic colors and dimensions.
+Type sizes, spacing, radii, and status colours live in [theme.css](../web/shared/theme.css); shared navigation and page headings live in [mast.css](../web/shared/mast.css). Element Plus controls reuse the same semantic colours and dimensions. Change tokens first, then components.
+
+### F-pattern layout
+
+The page follows the eye-tracking scan: a full top sweep across the heading and primary actions, a shorter second sweep, then a vertical read down the left edge through cards and lists. Everything is left-aligned, important content sits top-left, body measure stays at 65–75 characters, and emphasis appears once: vermilion for the primary CTA and the current navigation item, steel blue for links and controls, one hue each for ready, attention and error; the rest is paper, white, ink and 1px cool hairlines. No gradients, washes, glass blur or resting shadows; sections separate with hairlines and space.
+
+| Role | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Paper | `#F8F9FA` | `#12131F` | Page ground |
+| White card | `#FFFFFF` | `#1B1D2D` | Cards, inputs, sidebar, save bar |
+| Inset | `#F1F3F5` | `#232639` | Hover fill, groups, status chips |
+| Hairline | `#E2E8F0` | `#2E3348` | Dividers, card outline, heading rule |
+| Control edge | `#CBD5E1` | `#3B4159` | Input and secondary-button outline |
+| Ink | `#1A1A2E` | `#F2F3F8` | Headings and key values |
+| Text | `#2E3242` | `#DCDFE9` | Paragraphs, controls, tables |
+| Muted | `#5F6877` | `#A7AEC0` | Help text, placeholders, secondary labels |
+| Disabled | `#9AA2AE` | `#7A8298` | Disabled text on inset |
+| Vermilion | `#E63946` (solid buttons `#D02B3A`) | `#FF6B78` | Single high emphasis: primary CTA, current nav bar, errors |
+| Steel blue | `#457B9D` (text and controls `#3A6A89`) | `#8AB6D4` | Links, secondary headings, switches and sliders |
+| Pine | `#2A9D8F` (text `#1F7A70`) | `#5AC9BB` | Ready state and played marks |
+| Sand | `#E9C46A` | `#F0CF7F` | Inline highlight and selection (45% / 30%) |
+
+Body, helper, and button labels keep at least 4.5:1 contrast on the surface they actually sit on. Vermilion `#E63946` is for non-text marks only; when it carries text it deepens to `#D02B3A` (white label 5.1:1), and steel blue `#457B9D` deepens to `#3A6A89` (5.8:1 on white). Status always includes text. Dark mode reuses the same token names and only overrides values under `:root[data-theme="dark"]`; components never add dark-only rules. In dark mode the note charts and waterfall use the same theme background and grid; left hand is cyan-blue, right hand orange, and A/B ranges use a translucent fill while notes stay legible.
+
+### Scale and type
 
 | Item | Values and use |
 | --- | --- |
-| Text | Body 15 px / 1.55, fields and buttons 14 px, helper text 13 px, short status labels 12 px. Page titles 25–34 px, card titles 20 px, card subsections 16 px. |
-| Scale | 4, 8, 12, 16, 24, and 32 px are the common gaps. Card padding 20 px, gaps between cards 16 px, action gaps 12 px within and between rows. |
-| Radius | 6 px for compact controls, 8 px for cards and regular buttons, 12 px for dialogs, pills for short status. |
-| Primary and status | In light mode: primary blue-gray `#304B63`, focus `#4C6D89`, ready green `#286047`, attention amber `#845620`, error red `#A03748`. Status always includes text. |
-| Night practice | Theme can follow the system, or be pinned to Light or Dark; the choice is restored before styles paint to avoid flashing. Note charts and waterfall use the same theme background and grid; left hand is cyan-blue, right hand orange. A/B ranges use a translucent fill while notes remain legible. |
+| Family | One sans family across the product: Inter with system-ui / -apple-system / Segoe UI / PingFang / Microsoft YaHei fallbacks. Hierarchy comes from size and weight (400 body, 600 emphasis, 700 headings) — no serif, no italics. |
+| Sizes | 12 px labels and helper text, 14 px controls and fields, 16 px body (line height 1.7), 20 px card titles (600, line height 1.3), 28–36 px page titles (700, line height 1.15, tracking -0.02em). Short labels may go uppercase with 0.06em tracking. |
+| Spacing | 4, 8, 12, 16, 24, 32, and 48 px are the common steps. Card padding 20 px, card gaps 16 px, action gaps 12 px within and between rows, long-page section gaps 48 px. Paragraph spacing 20 px, no first-line indent. |
+| Radius | 4 px for tags and status, 6 px for buttons, inputs, and navigation items, 8 px for cards and dialogs. No full pills except the switch track. |
+| Measure | Body columns stay at 65–75 characters (about 65ch) and large blocks are never centred; settings forms keep their existing two-column/single-column breakpoints and go single-column, left-aligned on narrow screens. |
+
+### Materials and depth
+
+| Element | Rule |
+| --- | --- |
+| Canvas | Flat paper `#F8F9FA` with no background image, wash, or texture; content sits directly on it. |
+| Cards | White, 1px `#E2E8F0` hairline, 8 px radius, 20 px padding; no shadow at rest, `0 2px 8px rgba(26, 26, 46, 0.06)` on hover. |
+| Heading zone | Page title 28–36 px / 700, left-aligned, with a 1px rule across the content width beneath it; keywords go in the first three words and the lead stays within two lines. |
+| Sidebar and bars | Solid white with a 1px hairline (right / top); no frosted glass. |
+| Buttons | 6 px radius, 36 px high (44 px on touch). Primary CTA is solid vermilion with white text; secondary is white with a `#CBD5E1` outline; hover only changes fill — no lift or scale. Destructive actions use a rose outline on white, or solid red with white text inside confirmation dialogs. |
+| Inputs | White, 1px `#CBD5E1`, 6 px radius; hover edge `#94A3B8`, focus edge `#457B9D` with a 3 px `rgba(69, 123, 157, 0.18)` ring; disabled falls back to the inset fill. |
+| Status fills | Ready pine `#1F7A70` on `#E6F4F2`; attention ochre `#8A6414` on `#FBF3DF`; error vermilion `#C22A38` on `#FDECEE`. |
+| Shadows | None at rest. Only two exceptions: card hover `0 2px 8px rgba(26, 26, 46, 0.06)` and dialogs `0 12px 32px rgba(26, 26, 46, 0.14)`. |
+| Motion | 150 ms ease transitions on colour, border, and shadow only — no translation or scaling. `prefers-reduced-motion` removes transitions. |
+
+### Component skins
+
+| Component | Rule |
+| --- | --- |
+| Navigation items | Left-aligned list with 4 px radius; hover uses the inset fill; the current page gets a 2 px vermilion left bar, inset fill, and 600 weight (the F's vertical stroke). |
+| Theme and language buttons | 28 px rounded squares (6 px radius), white fill with a 1px outline; hover uses the inset fill. |
+| Form controls | Inputs, selects, and textareas use 6 px radius; slider fill and checked switches use solid steel blue; segmented radio outer ends use 6 px radius. |
+| Dialogs and alerts | Dialog: 8 px radius, white, `0 12px 32px` shadow, 20 px / 600 title; overlay `rgba(26, 26, 46, 0.32)`; alerts 6 px radius, tags 4 px radius. |
+| Piano keys | Light: white `#FFFFFF`, ink accidentals `#1A1A2E`, edge `#CBD5E1`; dark: `#C9D0DC` / `#0C0D16` / `#3A4157`; held keys use pine `#1F7A70` with white text. |
+| Charts and waterfall | Light: lanes `#F1F3F5`, sharp lanes `#E6EAF0`, notes `#457B9D`, played `#1F7A70`, grid `#D5DBE5`; dark: lanes `#1B1D2D`, notes `#7FB3D3`, played `#4FC3B4`, grid `#333950`. |
+| Selection and highlight | Text selection uses sand at 45% (30% in dark) with no radius; timeline ranges reuse the same hue at 16% fill with a 1px border. |
 
 ## Components and feedback
 
