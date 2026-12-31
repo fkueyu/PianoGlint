@@ -9,6 +9,12 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
+## [0.4.0] - 2027-01-01
+
+### Added
+
+- Synthesia follow mode: once the first guide note (`note_on` with velocity 1) arrives on the Bluetooth MIDI link, guide notes drive the LEDs only and pick the left/right color group from the guide channel; sound notes still go to the piano over USB. A guide light-off never cuts short the same note sounding again, and a partially pressed chord keeps its cues until the whole chord advances. The 弹琴吧 SysEx cue protocol is unchanged, and the device status now includes a `synthesia` field.
+
 ## [0.3.3] - 2026-12-31
 
 ### Fixed

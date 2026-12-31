@@ -110,12 +110,48 @@ void clearAppVelocities() {
     for (size_t i = 0; i < 128; ++i) appNoteVelocityAt[i] = 0;
 }
 
+// Synthesia multiplexes key lights (note_on velocity 1) and sound on one MIDI
+// port. Its first guide note switches the BLE-MIDI App link to that split for
+// the rest of the connection; 弹琴吧 keeps its own SysEx cue protocol.
+void resetSynthesia() {
+    portENTER_CRITICAL(&synthesiaLock);
+    synthesiaRouter.reset();
+    synthesiaSession = false;
+    portEXIT_CRITICAL(&synthesiaLock);
+}
+
+void forwardSynthesiaMessage(const MidiMessage &message, uint32_t now) {
+    SynthesiaRoute route;
+    portENTER_CRITICAL(&synthesiaLock);
+    route = synthesiaRouter.fromApp(message, now);
+    portEXIT_CRITICAL(&synthesiaLock);
+    if (route.toPiano && usbRouting == UsbRouting::Enabled)
+        enqueueMidi(toPiano, usbQueueStats, missingUsbReleases, message, now);
+    if (route.cueOn) {
+        const LightCommand cue{false, message.first, SynthesiaRouter::lightCode(route.cueGroup)};
+        enqueueLight({LightSource::Cue, {}, cue, now});
+    }
+    for (uint8_t i = 0; i < route.cueOffCount; ++i)
+        enqueueLight({LightSource::Cue, {}, LightCommand{false, route.cueOffs[i], 0}, now});
+    if (route.toLights) enqueueLight({LightSource::App, message, {}, now});
+}
+
 void receiveAppMidi(BleMidiDecoder &input, const uint8_t *packet, size_t size) {
     const uint32_t now = millis();
     input.receive(packet, size,
         [now](const MidiMessage &message) {
             lastMidiActivity = now;
             if (playbackState == PlaybackState::Playing) appTookOver = true;
+            monitor.add(MidiMonitor::Source::App, message, now);
+            if (!synthesiaSession.load() && (message.status & 0xf0) == 0x90 && message.second == 1) {
+                portENTER_CRITICAL(&synthesiaLock);
+                synthesiaSession = true;
+                portEXIT_CRITICAL(&synthesiaLock);
+            }
+            if (synthesiaSession.load()) {
+                forwardSynthesiaMessage(message, now);
+                return;
+            }
             if ((message.status & 0xf0) == 0x90 && message.second)
                 appNoteVelocity[message.first] = message.second, appNoteVelocityAt[message.first] = now;
             // App playback pedal arrives as standard CC64. Record it on the cue
@@ -123,7 +159,6 @@ void receiveAppMidi(BleMidiDecoder &input, const uint8_t *packet, size_t size) {
             // without touching the physical piano's channels.
             if ((message.status & 0xf0) == 0xb0 && message.first == 64)
                 recorder.feed({uint8_t(0xb0 | 15), 64, message.second}, now);
-            monitor.add(MidiMonitor::Source::App, message, now);
             if (usbRouting == UsbRouting::Enabled)
                 enqueueMidi(toPiano, usbQueueStats, missingUsbReleases, message, now);
             enqueueLight({LightSource::App, message, {}, now});
@@ -160,6 +195,7 @@ class ConnectionCallbacks : public BLEServerCallbacks {
         needsIdentityReply = false;
         decoder.reset();
         resetSession = true;
+        resetSynthesia();
         recorder.releaseChannel(15, millis());
         clearAppVelocities();
         BLEDevice::startAdvertising();
@@ -172,6 +208,7 @@ class MidiCallbacks : public BLECharacteristicCallbacks {
         subscriber = enabled ? connection->conn_handle : BLE_HS_CONN_HANDLE_NONE;
         needsIdentityReply = enabled != 0;
         decoder.reset();
+        resetSynthesia();
         enqueueLight({LightSource::Clear});
         Serial0.printf("BLE_NOTIFICATIONS %u\n", enabled != 0);
     }
@@ -324,6 +361,9 @@ void setup() {
         portENTER_CRITICAL(&pianoKeysLock);
         pianoKeys.feed(message);
         portEXIT_CRITICAL(&pianoKeysLock);
+        portENTER_CRITICAL(&synthesiaLock);
+        synthesiaRouter.fromPiano(message);
+        portEXIT_CRITICAL(&synthesiaLock);
         monitor.add(MidiMonitor::Source::Piano, message, now);
         recorder.feed(message, now);
         enqueueLight({LightSource::Piano, message, {}, now});

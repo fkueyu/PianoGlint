@@ -26,6 +26,7 @@
 #include "recording.h"
 #include "rhythm_practice.h"
 #include "scenes.h"
+#include "synthesia_router.h"
 #include "web_config.h"
 
 
@@ -79,6 +80,12 @@ extern std::atomic<const char *> lastError;
 // --- MIDI input ---
 extern PianoKeys pianoKeys;
 extern portMUX_TYPE pianoKeysLock;
+// Guide/sound split for Synthesia sessions on the BLE-MIDI App link. The App
+// connection callbacks and the USB piano callback share one router, so every
+// access runs under synthesiaLock.
+extern SynthesiaRouter synthesiaRouter;
+extern portMUX_TYPE synthesiaLock;
+extern std::atomic<bool> synthesiaSession;
 extern PracticeMetronome practiceMetronome;
 extern bool playbackBeatVisual;
 extern PracticeClicks practiceClicks;

@@ -51,6 +51,7 @@
 
 - **固件 Web 层**按资源拆分：`web_server.cpp` 负责路由、响应头和设备任务；`web_wifi`、`web_settings`、`web_library`、`web_firmware` 分别处理配网、设置/场景、曲库和 OTA。共享声明集中在 `web_internal.h`。
 - **灯效**由 `piano_lights.cpp` 负责状态、命令和 MIDI 路由；渲染拆成 `piano_lights_render/effects/colors/standby/compose` 五个实现文件。待机效果只在 `piano_lights_standby.cpp` 内修改。
+- **App 提示路由**：`synthesia_router.h` 是无 Arduino 依赖的纯 C++ 路由，拆分 Synthesia 的提示音（`note_on` 力度 1，只进灯带）与发声音符（力度 > 1，转发钢琴），并按提示通道给出左右手配色组；`piano_glint.ino` 负责自动识别会话和把路由结果写入各队列。弹琴吧的 SysEx 提示协议仍在 `.ino` 里，不受影响。
 - **曲库**由 `midi_library.cpp`（条目与文件）、`practice_presets.cpp`、`library_backup.cpp` 组成；它们共用 `midi_library_internal.h`。
 - **控制面板**是 Vue + Naive UI，负责 `/lighting` 和 `/calibration`；只有这两个页面需要复杂表单和实时试亮。
 - **管理页**是原生 HTML/JS，负责连接、设备备份、场景、录音和曲库。脚本在 `web/management/` 下按 `qr → index → device → presets → connection → library → scenes → monitor → practice → panels` 拼接；共享工具在最早的 shell，面板刷新和离开保护在最后的 `panels.js`。

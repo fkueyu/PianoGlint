@@ -218,6 +218,7 @@ void webDeviceStatus(cJSON *out) {
     if (pianoReady) addUsbPianoName(out, "piano_name");
     cJSON_AddBoolToObject(out, "app", appConnected.load());
     cJSON_AddBoolToObject(out, "app_ready", subscriber != BLE_HS_CONN_HANDLE_NONE);
+    cJSON_AddBoolToObject(out, "synthesia", synthesiaSession.load());
     cJSON_AddBoolToObject(out, "led_ready", ledReady.load());
     cJSON_AddBoolToObject(out, "layout_preview", layoutPreviewActive.load());
     cJSON_AddBoolToObject(out, "palette_preview", palettePreviewActive.load());

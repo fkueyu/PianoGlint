@@ -33,6 +33,8 @@ With **Range gradient**, add up to 6 stops between the low and high colors. Pick
 
 Confirm the USB piano is ready on **Connections**, then select `PianoGlint` in the piano app's Bluetooth MIDI list. Playback sends notes to the piano over USB MIDI. In follow mode, the strip shows the app's cues and uses the wrong-note color for feedback.
 
+Synthesia needs no manual switch: once the app sends its first guide note (a `note_on` with velocity 1), the device routes guide notes to the lights only and sound notes to the piano, using the guide channel to pick the left/right color group, until Bluetooth disconnects. Guide notes never reach the piano, so a late light-off cannot cut short the same note sounding again, and a partially pressed chord keeps its lights until the whole chord advances. The 弹琴吧 app keeps its own SysEx cue protocol.
+
 **Lighting → Follow cues** can inherit free-play colors and brightness, or set separate colors for the two cue groups and wrong notes, with independent brightness. When inheriting performance colors with Velocity rainbow, app cue frames use the velocity of the adjacent MIDI note (subject to the velocity curve), while waiting cues use a fixed velocity. If playback or follow mode is silent, check the USB piano state, whether forwarding is paused, and the Bluetooth device selected in the app.
 
 ## Presets and pedals
