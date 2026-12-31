@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ElColorPicker, ElText } from 'element-plus'
+import { NColorPicker } from 'naive-ui'
 import { fromHex, toHex, type RGB } from '../lighting.ts'
 
 defineProps<{ label: string; disabled?: boolean }>()
@@ -13,8 +13,8 @@ function update(value: string | null) {
 
 <template>
   <div class="light-color">
-    <ElColorPicker :model-value="toHex(color)" color-format="hex" :clearable="false" :disabled="disabled"
-      :aria-label="label" @update:model-value="update" />
-    <span>{{ label }}<ElText type="info" size="small" tag="small">{{ toHex(color) }}</ElText></span>
+    <NColorPicker :value="toHex(color)" :modes="['hex']" :show-alpha="false" :show-preview="false"
+      :disabled="disabled" :aria-label="label" @update:value="update" />
+    <span>{{ label }}<small>{{ toHex(color) }}</small></span>
   </div>
 </template>

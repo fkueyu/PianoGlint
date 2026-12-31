@@ -9,6 +9,16 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
+## [0.3.0] - 2026-12-31
+
+### Changed
+
+- The control panel moves from Element Plus to Naive UI: buttons, inputs, selects, switches, sliders, cards, dialogs, alerts, and collapse sections are now rendered by Naive UI, with the theme built from the `web/shared/theme.css` tokens by `web/control-panel/src/ui-theme.ts` so the palette still has one source. The Element Plus dependency is removed and the offline embedded pages and third-party licence list are regenerated.
+- Five visual and accessibility gaps are closed: segmented controls regain a visible keyboard focus ring, the save bar shows a status dot and semantic colour for saved/pending/offline/busy states, colour swatches match the 36 px control height, native scroll containers use tokenised scrollbars, and loading skeletons mirror the real card grid.
+- A second visual pass: card and panel titles drop to 17 px (`--pgl-text-title`); negative tracking applies to English headings only; input, select, button, and switch boundaries move to `#8A94A6` / `#646E8C` for 3:1 on white cards; every outline focus ring is unified at 2 px; the keyboard legend adds hollow/tall/underlined marks that match the keys; and explanatory copy moves behind 24 px info icons (click or Enter opens, Escape closes), leaving only hints that change the next action visible.
+- The F-pattern layout stays, with visual refinements: 12 px / 500 form labels, tabular numerals, tinted alerts with matching borders and status icons, cool-tone shadows on dropdowns and dialogs, and keyboard focus outlines on buttons and collapse headers. The rules are documented under "Naive UI skin" in `docs/interface-design.en.md`.
+- Closing polish on the control panel and management page: adjacent actions in per-key calibration and segment rows now share an `NButtonGroup`; a successful save shows a short toast while the save bar's live region keeps screen-reader announcements; Naive's 300 ms colour transitions are shortened to 150 ms and `prefers-reduced-motion` drops every transition and animation (including Naive's own) to 0.01 ms; management-panel descriptions move behind the same 24 px info icon beside the panel title, with the paragraph staying inline when scripts are unavailable.
+
 ## [0.2.0] - 2026-12-31
 
 ### Changed

@@ -14,11 +14,13 @@ body{margin:0;background:transparent;color:var(--ink);font:var(--pgl-text-base)/
 button,input,select,textarea{font:inherit;font-size:var(--pgl-text-body)}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 a{color:var(--accent)}
 h1,h2,h3,p{margin:0}
-h1{font-size:var(--pgl-text-xl);line-height:var(--pgl-leading-display);letter-spacing:-.02em;font-family:var(--pgl-font-stack);font-weight:700}
-h2{font-size:var(--pgl-text-lg);line-height:var(--pgl-leading-snug);font-family:var(--pgl-font-stack);font-weight:600;letter-spacing:-.01em}
+h1{font-size:var(--pgl-text-xl);line-height:var(--pgl-leading-display);font-family:var(--pgl-font-stack);font-weight:700}
+h2{font-size:var(--pgl-text-title);line-height:var(--pgl-leading-snug);font-family:var(--pgl-font-stack);font-weight:600}
+html[lang=en] h1{letter-spacing:-.02em}
+html[lang=en] h2{letter-spacing:-.01em}
 h3{font-size:var(--pgl-text-md);line-height:var(--pgl-leading-snug);font-weight:600}
 p{color:var(--muted);max-width:65ch}
 small,.hint{font-size:var(--pgl-text-sm);line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
@@ -58,7 +60,27 @@ p.action-feedback:empty,[role=status].hint:empty{display:none}
 .panel+.panel{margin-top:var(--pgl-section-gap)}
 .panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:var(--pgl-card-gap)}
 .panelhead p,.panel>p{margin-top:var(--pgl-hint-gap);font-size:var(--pgl-text-sm);line-height:1.55}
-.panelhead h2{font-size:var(--pgl-text-lg)}
+.panelhead h2{font-size:var(--pgl-text-title)}
+/* A panel description marked data-info-hint moves beside its heading behind
+   the shared info button; the popover is fixed so panels never clip it. */
+.info-hint-host{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.info-hint-wrap{display:inline-flex;align-items:center}
+.hint-popover{
+ position:fixed;
+ z-index:40;
+ width:max-content;
+ max-width:min(320px,calc(100vw - 16px));
+ padding:10px 12px;
+ border:1px solid var(--pgl-card-border);
+ border-radius:var(--pgl-radius-md);
+ background:var(--pgl-surface);
+ box-shadow:var(--pgl-shadow-popover);
+ color:var(--pgl-text);
+ font-size:var(--pgl-text-sm);
+ font-weight:400;
+ line-height:1.55;
+ letter-spacing:normal;
+}
 
 /* Preset chips follow the control height and keep a real text color so
    disabled labels stay legible in the dark theme too. */
@@ -231,7 +253,7 @@ input[type=range]{min-height:var(--control-height)}
 @media(max-width:680px){
  .fields{grid-template-columns:minmax(0,1fr);gap:var(--pgl-space-3)}
  .panelhead{align-items:flex-start}
- .panelhead h2{font-size:var(--pgl-text-lg)}
+ .panelhead h2{font-size:var(--pgl-text-title)}
  .preset-palette{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--pgl-action-gap)}
  .presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
  .preset{justify-content:flex-start}

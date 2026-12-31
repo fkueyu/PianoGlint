@@ -36,3 +36,6 @@ plv-settings*.json
 
 # eslint scratch file for the management page
 web/control-panel/lint-page.tmp.js
+
+# local agent workspace notes
+.workbuddy/

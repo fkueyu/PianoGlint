@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import {
-  ElAlert, ElButton, ElCard, ElCol, ElCollapse, ElCollapseItem,
-  ElDialog, ElEmpty, ElFooter, ElForm, ElFormItem,
-  ElInputNumber, ElMain, ElOption, ElRow, ElSelect,
-  ElSkeleton, ElSpace, ElSwitch, ElTag, ElText,
-} from 'element-plus'
+  NAlert, NButton, NButtonGroup, NCard, NCollapse, NCollapseItem, NEmpty, NForm, NFormItem,
+  NInputNumber, NModal, NSelect, NSkeleton, NSwitch, NTag, NText, useMessage, type SelectOption,
+} from 'naive-ui'
 import type { DeviceStatus, SettingsSnapshot } from './device-api.ts'
 import PianoKeyboard from './components/PianoKeyboard.vue'
+import InfoHint from './components/InfoHint.vue'
 import {
   automaticPixel, effectiveOverrides, firstNote, lastNote, layoutMap, maxSegments, noteName, notes,
-  pixelOrders, pixelFor, pruneAutomaticOverrides, type Segment,
+  pixelOrders, pixelFor, pruneAutomaticOverrides, type PixelOrder, type Segment,
 } from './mapping.ts'
 import { useCalibration } from './use-calibration.ts'
 import { t } from './i18n.ts'
@@ -26,6 +25,7 @@ const {
 watch([device, reachable], ([status, online]) => emit('connection', status, online), { immediate: true })
 
 const restoreOpen = ref(false)
+const message = useMessage()
 const openPanels = ref<string[]>([])
 const advancedPanels = ref<string[]>([])
 const listening = ref<Segment>()
@@ -53,6 +53,38 @@ const redundantKeys = computed(() => mapping.value
   ? Object.keys(mapping.value.note_map).length - mappedKeys.value
   : 0)
 const saveStatus = computed(() => localDirty.value ? '有修改尚未应用' : dirty.value ? '预览已应用 · 尚未保存' : '设置已保存')
+const keyboardHint = computed(() => [
+  t('每条竖线是琴键对应的灯珠，悬停可看灯珠序号。'),
+  layoutActive.value ? t('常亮显示全部映射灯位。点网页琴键或弹实体琴，会临时只显示对应灯位，松开后恢复全键映射。') : '',
+].filter(Boolean).join(' '))
+const saveTone = computed(() => {
+  if (!reachable.value) return 'danger'
+  if (pending.value) return 'busy'
+  if (localDirty.value || dirty.value) return 'pending'
+  return 'saved'
+})
+
+const noteOptions = computed<SelectOption[]>(() => notes.map(note => ({ label: t(noteName(note)), value: note })))
+const targetNoteOptions = computed<SelectOption[]>(() => targetNotes.value.map(note => ({ label: t(noteName(note)), value: note })))
+const pixelOrderOptions = computed<SelectOption[]>(() => pixelOrders.map(order => ({ label: t(order), value: order })))
+const directionOptions = computed<SelectOption[]>(() => [
+  { label: t('向低音端'), value: 1 },
+  { label: t('向高音端'), value: -1 },
+])
+
+function expandedNames(value: string | number | Array<string | number> | null): string[] {
+  return (Array.isArray(value) ? value : value === null ? [] : [value]).map(String)
+}
+
+function readInteger(value: number | null | undefined, apply: (number: number) => void) {
+  if (value !== undefined && value !== null && Number.isInteger(value)) apply(value)
+}
+
+function segmentNoteOptions(segment: Segment) {
+  return segment[0] === lastNote
+    ? [...noteOptions.value, { label: t('最高键之后'), value: lastNote + 1 }]
+    : noteOptions.value
+}
 
 watch(localDirty, changed => { if (changed) notice.value = '' })
 watch(mapping, () => {
@@ -130,32 +162,39 @@ function chooseDirection(segment: Segment, direction: number) {
   segment[1] = direction * Math.max(1, Math.abs(segment[1]))
 }
 
+// The save bar's live region already announces the new state; the toast is the
+// visual receipt for the button press, so it only appears on success.
+async function saveSettings() {
+  if (await save()) message.success(t('校准已保存到设备。'))
+}
+
 </script>
 
 <template>
 
-  <ElMain class="shell-width workstation">
+  <main class="shell-width workstation">
     <div class="page-heading">
       <h1 tabindex="-1">{{ t("灯位校准") }}</h1>
-      <ElSpace v-if="mapping" wrap>
-        <ElButton :aria-pressed="layoutActive"
+      <div v-if="mapping" class="heading-actions">
+        <NButton :aria-pressed="layoutActive"
           :disabled="layoutActive ? !reachable || pending : !canApply || !canTest"
-          @click="toggleLayout">{{ t(layoutActive ? '关闭全键预览' : '全键预览') }}</ElButton>
-        <ElButton v-if="layoutActive && localDirty" :disabled="!canApply" @click="updateLayout">{{ t("更新预览") }}</ElButton>
-      </ElSpace>
+          @click="toggleLayout">{{ t(layoutActive ? '关闭全键预览' : '全键预览') }}</NButton>
+        <NButton v-if="layoutActive && localDirty" :disabled="!canApply" @click="updateLayout">{{ t("更新预览") }}</NButton>
+      </div>
     </div>
 
-    <ElAlert v-if="error" class="page-feedback" :title="t(error)" type="error" show-icon :closable="false" />
-    <ElCard v-if="mapping" class="keyboard-card" shadow="never" :aria-label="t('琴键预览')">
+    <NAlert v-if="error" class="page-feedback" :title="t(error)" type="error" show-icon :closable="false" />
+    <NCard v-if="mapping" class="keyboard-card" :aria-label="t('琴键预览')">
       <template #header>
         <div class="keyboard-heading">
-          <ElSpace>
+          <div class="keyboard-meta">
             <strong class="selected-note">{{ t(noteName(selectedNote)) }}</strong>
-            <ElText type="info" size="small">
+            <NText depth="3">
               {{ t(appliedPixel >= 0 ? '当前第 ' + (appliedPixel + 1) + ' 颗灯珠' : '当前无有效灯位') }}
-            </ElText>
-          </ElSpace>
-          <ElTag v-if="layoutActive" size="small" type="success" effect="light">{{ t("全键映射") }}</ElTag>
+            </NText>
+            <InfoHint :text="keyboardHint" />
+          </div>
+          <NTag v-if="layoutActive" size="small" type="success" :bordered="false">{{ t("全键映射") }}</NTag>
         </div>
       </template>
       <PianoKeyboard v-if="layout" :held="held" :selected="selectedNote" :low="mapping.note_min" :high="mapping.note_max"
@@ -168,176 +207,179 @@ function chooseDirection(segment: Segment, direction: number) {
         <span v-if="layout.shared.length" class="shared-key">{{ t(layout.shared.length) }} {{ t("键共用灯珠") }}</span>
         <span v-if="layout.segmentStarts.size" class="segment-key">{{ t("分段起点") }}</span>
       </div>
-      <ElText class="card-help" type="info" size="small">{{ t("每条竖线是琴键对应的灯珠，悬停可看灯珠序号。") }} {{ t(layoutActive
-        ? '常亮显示全部映射灯位。点网页琴键或弹实体琴，会临时只显示对应灯位，松开后恢复全键映射。'
-        : '点网页琴键试灯。弹实体琴时，屏幕会同步高亮。') }} {{ t("也可用左右方向键选键，回车试亮。") }}</ElText>
-    </ElCard>
+      <NText class="card-help" depth="3">{{ t("点网页琴键试灯。弹实体琴时，屏幕会同步高亮。") }} {{ t("也可用左右方向键选键，回车试亮。") }}</NText>
+    </NCard>
 
-    <ElRow v-if="mapping && initialized" class="editor-grid" :gutter="16">
-      <ElCol :xs="24" :sm="12">
-        <ElCard class="editor" shadow="never" aria-labelledby="overall-title">
-          <template #header><h2 id="overall-title">{{ t("整体校准") }}</h2></template>
-          <ElForm class="setting-form" label-position="left" label-width="112px" @submit.prevent>
-            <ElFormItem :label="t('灯珠数量')" for="led-count">
-              <ElInputNumber id="led-count" v-model="mapping.count" :min="1" :max="512" :disabled="formDisabled" />
-            </ElFormItem>
-            <ElFormItem :label="t('起始灯珠')" for="start-pixel">
-              <ElInputNumber id="start-pixel" v-model="mapping.start" :min="0" :max="Math.max(0, mapping.count - 1)"
-                :disabled="formDisabled" />
-            </ElFormItem>
-            <ElFormItem :label="t('反转灯带方向')" for="strip-reverse">
-              <ElSwitch id="strip-reverse" v-model="mapping.reverse" :disabled="formDisabled" />
-            </ElFormItem>
-          </ElForm>
-          <ElText class="card-help" type="info" size="small">{{ t("起始灯珠是最低键对应的灯珠序号（从 0 开始）。改每米灯珠数只拉伸高音端，不会移动它；反转方向后需改成灯带另一端。") }}</ElText>
-          <ElCollapse v-model="advancedPanels" class="advanced">
-            <ElCollapseItem name="strip" :title="t('灯带规格与音域')">
-              <ElForm class="setting-form" label-position="left" label-width="112px" @submit.prevent>
-                <ElFormItem :label="t('每米灯珠数')" for="led-density">
-                  <ElInputNumber id="led-density" v-model="mapping.density" :min="30" :max="300" :disabled="formDisabled" />
-                </ElFormItem>
-                <ElFormItem :label="t('最低琴键')" for="lowest-note">
-                  <ElSelect id="lowest-note" v-model="mapping.note_min" :disabled="formDisabled">
-                    <ElOption v-for="note in notes" :key="note" :value="note" :label="t(noteName(note))" />
-                  </ElSelect>
-                </ElFormItem>
-                <ElFormItem :label="t('最高琴键')" for="highest-note">
-                  <ElSelect id="highest-note" v-model="mapping.note_max" :disabled="formDisabled">
-                    <ElOption v-for="note in notes" :key="note" :value="note" :label="t(noteName(note))" />
-                  </ElSelect>
-                </ElFormItem>
-                <ElFormItem :label="t('灯带色序')" for="pixel-order">
-                  <ElSelect id="pixel-order" v-model="mapping.pixel_order" :disabled="formDisabled">
-                    <ElOption v-for="order in pixelOrders" :key="order" :value="order" :label="t(order)" />
-                  </ElSelect>
-                </ElFormItem>
-              </ElForm>
-              <div class="section-actions">
-                <ElButton :disabled="!canTest || !canApply" @click="testColors">{{ t("校验红绿蓝") }}</ElButton>
-              </div>
-            </ElCollapseItem>
-          </ElCollapse>
-        </ElCard>
-      </ElCol>
-
-      <ElCol :xs="24" :sm="12">
-        <ElCard class="editor" shadow="never" aria-labelledby="single-title">
-          <template #header>
-            <div class="section-heading">
-              <h2 id="single-title">{{ t("逐键校准") }}</h2>
-              <ElSpace wrap :size="4">
-                <ElTag v-if="mappedKeys" size="small" type="info" effect="plain">{{ t(mappedKeys) }} {{ t("键独立设置") }}</ElTag>
-                <ElTag v-if="redundantKeys" size="small" type="warning" effect="plain">{{ t(redundantKeys) }} {{ t("个自动值") }}</ElTag>
-              </ElSpace>
+    <div v-if="mapping && initialized" class="editor-grid calibration-grid">
+      <NCard class="editor" aria-labelledby="overall-title">
+        <template #header>
+          <div class="title-with-hint">
+            <h2 id="overall-title">{{ t("整体校准") }}</h2>
+            <InfoHint :text="t('起始灯珠是最低键对应的灯珠序号（从 0 开始）。改每米灯珠数只拉伸高音端，不会移动它；反转方向后需改成灯带另一端。')" />
+          </div>
+        </template>
+        <NForm class="setting-form" label-placement="left" :label-width="112" @submit.prevent>
+          <NFormItem :label="t('灯珠数量')" :label-props="{ for: 'led-count' }">
+            <NInputNumber :input-props="{ id: 'led-count' }" :value="mapping.count" :min="1" :max="512" :disabled="formDisabled"
+              @update:value="value => readInteger(value, number => mapping!.count = number)" />
+          </NFormItem>
+          <NFormItem :label="t('起始灯珠')" :label-props="{ for: 'start-pixel' }">
+            <NInputNumber :input-props="{ id: 'start-pixel' }" :value="mapping.start" :min="0" :max="Math.max(0, mapping.count - 1)"
+              :disabled="formDisabled" @update:value="value => readInteger(value, number => mapping!.start = number)" />
+          </NFormItem>
+          <NFormItem :label="t('反转灯带方向')">
+            <NSwitch :value="mapping.reverse" :disabled="formDisabled" :aria-label="t('反转灯带方向')"
+              @update:value="value => mapping!.reverse = value === true" />
+          </NFormItem>
+        </NForm>
+        <NCollapse :expanded-names="advancedPanels" class="advanced" @update:expanded-names="advancedPanels = expandedNames($event)">
+          <NCollapseItem name="strip" :title="t('灯带规格与音域')">
+            <NForm class="setting-form" label-placement="left" :label-width="112" @submit.prevent>
+              <NFormItem :label="t('每米灯珠数')" :label-props="{ for: 'led-density' }">
+                <NInputNumber :input-props="{ id: 'led-density' }" :value="mapping.density" :min="30" :max="300"
+                  :disabled="formDisabled" @update:value="value => readInteger(value, number => mapping!.density = number)" />
+              </NFormItem>
+              <NFormItem :label="t('最低琴键')" :label-props="{ for: 'lowest-note' }">
+                <NSelect :input-props="{ id: 'lowest-note' }" :value="mapping.note_min" :options="noteOptions"
+                  :disabled="formDisabled" @update:value="value => mapping!.note_min = Number(value)" />
+              </NFormItem>
+              <NFormItem :label="t('最高琴键')" :label-props="{ for: 'highest-note' }">
+                <NSelect :input-props="{ id: 'highest-note' }" :value="mapping.note_max" :options="noteOptions"
+                  :disabled="formDisabled" @update:value="value => mapping!.note_max = Number(value)" />
+              </NFormItem>
+              <NFormItem :label="t('灯带色序')" :label-props="{ for: 'pixel-order' }">
+                <NSelect :input-props="{ id: 'pixel-order' }" :value="mapping.pixel_order" :options="pixelOrderOptions"
+                  :disabled="formDisabled" @update:value="value => mapping!.pixel_order = String(value) as PixelOrder" />
+              </NFormItem>
+            </NForm>
+            <div class="section-actions">
+              <NButton :disabled="!canTest || !canApply" @click="testColors">{{ t("校验红绿蓝") }}</NButton>
             </div>
-          </template>
-          <ElForm class="setting-form" label-position="left" label-width="112px" @submit.prevent>
-            <ElFormItem :label="t('琴键')" for="note-select">
-              <ElSelect id="note-select" v-model="selectedNote" :disabled="formDisabled">
-                <ElOption v-for="note in targetNotes" :key="note" :value="note" :label="t(noteName(note))" />
-              </ElSelect>
-            </ElFormItem>
-            <ElFormItem :label="t('灯珠索引')" for="pixel-index">
-              <ElInputNumber id="pixel-index" :model-value="pixelIndex" :min="-1" :max="Math.max(0, mapping.count - 1)"
-                :disabled="formDisabled" @change="assignPixel" />
-            </ElFormItem>
-          </ElForm>
-          <ElText class="card-help" type="info" size="small">{{ t("索引从 0 开始，−1 表示忽略。独立灯位覆盖整体和分段修正。") }}</ElText>
-          <ElSpace v-if="redundantKeys" class="section-actions" wrap>
-            <ElText type="info" size="small">{{ t("有") }} {{ t(redundantKeys) }} {{ t("条记录与自动映射相同，没有改变当前灯位。") }}</ElText>
-            <ElButton text type="warning" :disabled="formDisabled" @click="cleanAutomaticOverrides">{{ t("清理自动值") }}</ElButton>
-          </ElSpace>
-          <ElSpace class="section-actions key-actions" wrap>
-            <ElSpace wrap>
-              <ElButton text :disabled="formDisabled" @click="selectedNote = adjacentKey(-1)">{{ t("上一键") }}</ElButton>
-              <ElButton text :disabled="formDisabled" @click="selectedNote = adjacentKey(1)">{{ t("下一键") }}</ElButton>
-              <ElButton text :disabled="formDisabled || !manualIndex" @click="restorePixel">{{ t("恢复自动灯位") }}</ElButton>
-            </ElSpace>
-            <ElSpace wrap>
-              <ElButton :disabled="!canApply || !canTest" @click="previewKey(selectedNote)">{{ t("预览此键") }}</ElButton>
-              <ElButton type="primary" :disabled="!canApply || !canTest" @click="previewKey(adjacentKey(1))">{{ t("应用并试下一键") }}</ElButton>
-            </ElSpace>
-          </ElSpace>
-        </ElCard>
-      </ElCol>
+          </NCollapseItem>
+        </NCollapse>
+      </NCard>
 
-      <ElCol :span="24">
-        <ElCard class="editor segments" shadow="never">
-          <ElCollapse v-model="openPanels">
-            <ElCollapseItem name="segments">
-              <template #title>
-                <ElSpace><h2>{{ t("分段修正") }}</h2><ElTag size="small" type="info" effect="plain">{{ t(mapping.offsets.length) }} {{ t("段") }}</ElTag></ElSpace>
-              </template>
-              <ElText class="card-help" type="info" size="small">{{ t("从起始琴键到最高音一起移动，多段修正会叠加。") }}</ElText>
-              <ElEmpty v-if="!mapping.offsets.length" :image-size="44" description="还没有分段修正" />
-              <ElForm label-position="top" @submit.prevent>
-                <ElRow v-for="(segment, index) in mapping.offsets" :key="index" class="segment-row" :gutter="12">
-                  <ElCol :xs="12" :sm="6">
-                    <ElFormItem :label="t('起始键')" :for="'segment-note-' + index">
-                      <ElSelect :id="'segment-note-' + index" :model-value="segment[0] + 1" :disabled="formDisabled"
-                        @update:model-value="segment[0] = Number($event) - 1">
-                        <ElOption v-for="note in notes" :key="note" :value="note" :label="t(noteName(note))" />
-                        <ElOption v-if="segment[0] === lastNote" :value="lastNote + 1" :label="t('最高键之后')" />
-                      </ElSelect>
-                    </ElFormItem>
-                  </ElCol>
-                  <ElCol :xs="12" :sm="6">
-                    <ElFormItem :label="t('移动方向')" :for="'segment-direction-' + index">
-                      <ElSelect :id="'segment-direction-' + index" :model-value="segment[1] < 0 ? -1 : 1" :disabled="formDisabled"
-                        @update:model-value="chooseDirection(segment, Number($event))">
-                        <ElOption :value="1" :label="t('向低音端')" />
-                        <ElOption :value="-1" :label="t('向高音端')" />
-                      </ElSelect>
-                    </ElFormItem>
-                  </ElCol>
-                  <ElCol :xs="12" :sm="6">
-                    <ElFormItem :label="t('灯珠数')" :for="'segment-amount-' + index">
-                      <ElInputNumber :id="'segment-amount-' + index" :model-value="Math.abs(segment[1])" :min="0" :max="512"
-                        :disabled="formDisabled" @change="segment[1] = ($event ?? 0) * (segment[1] < 0 ? -1 : 1)" />
-                    </ElFormItem>
-                  </ElCol>
-                  <ElCol :xs="12" :sm="6" class="segment-buttons">
-                    <ElSpace wrap>
-                      <ElButton text :disabled="formDisabled || !device?.piano_ready" @click="capture(segment)">
-                        {{ t(listening === segment ? '取消选键' : '弹琴选键') }}
-                      </ElButton>
-                      <ElButton text type="danger" :disabled="formDisabled" :aria-label="t('移除第 ' + (index + 1) + ' 段')" @click="removeSegment(index)">{{ t("移除") }}</ElButton>
-                    </ElSpace>
-                  </ElCol>
-                </ElRow>
-              </ElForm>
-              <div class="section-actions">
-                <ElButton :disabled="formDisabled || mapping.offsets.length >= maxSegments" @click="addSegment">{{ t("添加一段") }}</ElButton>
+      <NCard class="editor" aria-labelledby="single-title">
+        <template #header>
+          <div class="section-heading">
+            <div class="title-with-hint">
+              <h2 id="single-title">{{ t("逐键校准") }}</h2>
+              <InfoHint :text="t('索引从 0 开始，−1 表示忽略。独立灯位覆盖整体和分段修正。')" />
+            </div>
+            <div class="section-tags">
+              <NTag v-if="mappedKeys" size="small" type="info">{{ t(mappedKeys) }} {{ t("键独立设置") }}</NTag>
+              <NTag v-if="redundantKeys" size="small" type="warning">{{ t(redundantKeys) }} {{ t("个自动值") }}</NTag>
+            </div>
+          </div>
+        </template>
+        <NForm class="setting-form" label-placement="left" :label-width="112" @submit.prevent>
+          <NFormItem :label="t('琴键')" :label-props="{ for: 'note-select' }">
+            <NSelect :input-props="{ id: 'note-select' }" :value="selectedNote" :options="targetNoteOptions"
+              :disabled="formDisabled" @update:value="value => selectedNote = Number(value)" />
+          </NFormItem>
+          <NFormItem :label="t('灯珠索引')" :label-props="{ for: 'pixel-index' }">
+            <NInputNumber :input-props="{ id: 'pixel-index' }" :value="pixelIndex" :min="-1" :max="Math.max(0, mapping.count - 1)"
+              :disabled="formDisabled" @update:value="value => readInteger(value, assignPixel)" />
+          </NFormItem>
+        </NForm>
+        <div v-if="redundantKeys" class="section-actions">
+          <NText depth="3">{{ t("有") }} {{ t(redundantKeys) }} {{ t("条记录与自动映射相同，没有改变当前灯位。") }}</NText>
+          <NButton text type="warning" :disabled="formDisabled" @click="cleanAutomaticOverrides">{{ t("清理自动值") }}</NButton>
+        </div>
+        <div class="section-actions key-actions">
+          <NButtonGroup class="action-group">
+            <NButton text :disabled="formDisabled" @click="selectedNote = adjacentKey(-1)">{{ t("上一键") }}</NButton>
+            <NButton text :disabled="formDisabled" @click="selectedNote = adjacentKey(1)">{{ t("下一键") }}</NButton>
+            <NButton text :disabled="formDisabled || !manualIndex" @click="restorePixel">{{ t("恢复自动灯位") }}</NButton>
+          </NButtonGroup>
+          <NButtonGroup class="action-group">
+            <NButton :disabled="!canApply || !canTest" @click="previewKey(selectedNote)">{{ t("预览此键") }}</NButton>
+            <NButton type="primary" :disabled="!canApply || !canTest" @click="previewKey(adjacentKey(1))">{{ t("应用并试下一键") }}</NButton>
+          </NButtonGroup>
+        </div>
+      </NCard>
+
+      <NCard class="editor segments calibration-segments">
+        <NCollapse :expanded-names="openPanels" @update:expanded-names="openPanels = expandedNames($event)">
+          <NCollapseItem name="segments">
+            <template #header>
+              <div class="segments-heading">
+                <h2>{{ t("分段修正") }}</h2>
+                <InfoHint :text="t('从起始琴键到最高音一起移动，多段修正会叠加。')" />
+                <NTag size="small" type="info">{{ t(mapping.offsets.length) }} {{ t("段") }}</NTag>
               </div>
-              <ElText role="status" type="info" size="small">{{ t(pickStatus) }}</ElText>
-            </ElCollapseItem>
-          </ElCollapse>
-        </ElCard>
-      </ElCol>
-    </ElRow>
-
-    <ElButton v-else-if="error" :disabled="pending" @click="load">{{ t("重新连接") }}</ElButton>
-    <ElSkeleton v-else-if="!mapping" :rows="4" :aria-label="t('正在读取灯位设置')" />
-  </ElMain>
-
-  <ElFooter v-if="mapping" class="save-bar">
-    <div class="shell-width save-content">
-      <ElText role="status" type="info" size="small">{{ t(!reachable ? '设备离线，连接后可保存。' : dirty && notice ? saveStatus + ' · ' + notice : notice || saveStatus) }}</ElText>
-      <ElSpace>
-        <ElButton text :disabled="!dirty || !canApply" @click="restoreOpen = true">{{ t("撤回修改") }}</ElButton>
-        <ElButton type="primary" :disabled="!dirty || !canApply" @click="save">{{ t("保存设置") }}</ElButton>
-      </ElSpace>
+            </template>
+            <NEmpty v-if="!mapping.offsets.length" size="small" :description="t('还没有分段修正')" />
+            <NForm label-placement="top" @submit.prevent>
+              <div v-for="(segment, index) in mapping.offsets" :key="index" class="segment-row">
+                <NFormItem :label="t('起始键')" :label-props="{ for: 'segment-note-' + index }">
+                  <NSelect :input-props="{ id: 'segment-note-' + index }" :value="segment[0] + 1" :options="segmentNoteOptions(segment)"
+                    :disabled="formDisabled" @update:value="value => segment[0] = Number(value) - 1" />
+                </NFormItem>
+                <NFormItem :label="t('移动方向')" :label-props="{ for: 'segment-direction-' + index }">
+                  <NSelect :input-props="{ id: 'segment-direction-' + index }" :value="segment[1] < 0 ? -1 : 1"
+                    :options="directionOptions" :disabled="formDisabled"
+                    @update:value="value => chooseDirection(segment, Number(value))" />
+                </NFormItem>
+                <NFormItem :label="t('灯珠数')" :label-props="{ for: 'segment-amount-' + index }">
+                  <NInputNumber :input-props="{ id: 'segment-amount-' + index }" :value="Math.abs(segment[1])" :min="0" :max="512"
+                    :disabled="formDisabled"
+                    @update:value="value => readInteger(value, amount => segment[1] = amount * (segment[1] < 0 ? -1 : 1))" />
+                </NFormItem>
+                <NButtonGroup class="segment-buttons">
+                  <NButton text :disabled="formDisabled || !device?.piano_ready" @click="capture(segment)">
+                    {{ t(listening === segment ? '取消选键' : '弹琴选键') }}
+                  </NButton>
+                  <NButton text type="error" :disabled="formDisabled" :aria-label="t('移除第 ' + (index + 1) + ' 段')" @click="removeSegment(index)">{{ t("移除") }}</NButton>
+                </NButtonGroup>
+              </div>
+            </NForm>
+            <div class="section-actions">
+              <NButton :disabled="formDisabled || mapping.offsets.length >= maxSegments" @click="addSegment">{{ t("添加一段") }}</NButton>
+            </div>
+            <NText role="status" depth="3">{{ t(pickStatus) }}</NText>
+          </NCollapseItem>
+        </NCollapse>
+      </NCard>
     </div>
-  </ElFooter>
 
-  <ElDialog v-model="restoreOpen" :title="t('撤回未保存设置？')" width="min(360px, calc(100vw - 32px))"
-    :close-on-click-modal="false" align-center>
-    <ElText>{{ t("灯位会恢复到设备上次保存的设置。") }}</ElText>
-    <template #footer>
-      <ElSpace>
-        <ElButton @click="restoreOpen = false">{{ t("取消") }}</ElButton>
-        <ElButton type="primary" @click="restoreOpen = false; revert()">{{ t("撤回修改") }}</ElButton>
-      </ElSpace>
-    </template>
-  </ElDialog>
+    <NButton v-else-if="error" :disabled="pending" @click="load">{{ t("重新连接") }}</NButton>
+    <div v-else-if="!mapping" class="skeleton-stack" role="status" :aria-label="t('正在读取灯位设置')">
+      <div class="skeleton-card">
+        <NSkeleton text width="22%" :animated="false" />
+        <NSkeleton height="96px" :animated="false" />
+        <NSkeleton text width="48%" :animated="false" />
+      </div>
+      <div class="editor-grid calibration-grid">
+        <div class="skeleton-card">
+          <NSkeleton text width="26%" :animated="false" />
+          <NSkeleton height="36px" :animated="false" />
+          <NSkeleton height="36px" :animated="false" />
+          <NSkeleton height="36px" :animated="false" />
+        </div>
+        <div class="skeleton-card">
+          <NSkeleton text width="20%" :animated="false" />
+          <NSkeleton height="36px" :animated="false" />
+          <NSkeleton height="36px" :animated="false" />
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer v-if="mapping" class="save-bar">
+    <div class="shell-width save-content">
+      <span class="save-status" role="status" :data-tone="saveTone"><i class="save-dot" aria-hidden="true"></i>{{ t(!reachable ? '设备离线，连接后可保存。' : dirty && notice ? saveStatus + ' · ' + notice : notice || saveStatus) }}</span>
+      <div class="save-actions">
+        <NButton text :disabled="!dirty || !canApply" @click="restoreOpen = true">{{ t("撤回修改") }}</NButton>
+        <NButton type="primary" :disabled="!dirty || !canApply" @click="saveSettings">{{ t("保存设置") }}</NButton>
+      </div>
+    </div>
+  </footer>
+
+  <NModal v-model:show="restoreOpen" preset="dialog" :title="t('撤回未保存设置？')"
+    :positive-text="t('撤回修改')" :negative-text="t('取消')"
+    :style="{ width: 'min(360px, calc(100vw - 32px))' }"
+    @positive-click="restoreOpen = false; revert()">
+    <p class="dialog-text">{{ t("灯位会恢复到设备上次保存的设置。") }}</p>
+  </NModal>
 </template>

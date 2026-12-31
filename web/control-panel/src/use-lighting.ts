@@ -38,20 +38,23 @@ export function useLighting(initial: SettingsSnapshot | undefined, navigationPen
   }
 
   async function run(kind: NonNullable<typeof operation.value>, action: () => Promise<void>) {
-    if (operation.value) return
+    if (operation.value) return false
     window.clearTimeout(previewTimer)
     operation.value = kind
     error.value = ''
     notice.value = ''
     const startedAt = revision
+    let succeeded = false
     try {
       await action()
+      succeeded = true
     } catch (failure) {
       error.value = failure instanceof Error ? failure.message : '操作未完成。'
     } finally {
       operation.value = undefined
       if (revision !== startedAt || kind === 'test') schedulePreview()
     }
+    return succeeded
   }
 
   async function load() {

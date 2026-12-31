@@ -44,7 +44,7 @@ More details are in the [User guide](docs/user-guide.en.md).
 | Path | Contents |
 | --- | --- |
 | `firmware/piano_glint/` | Arduino sketch entry point and partition table; `src/` contains MIDI routing, lighting effects, library, settings service, and the embedded web UI |
-| `web/control-panel/` | Vue and Element Plus lighting settings and LED mapping calibration |
+| `web/control-panel/` | Vue and Naive UI lighting settings and LED mapping calibration |
 | `web/management/` | Connections, device/backup, presets, recording, and song library pages |
 | `web/shared/` | Shared design tokens and shell styles used by both front ends |
 | `schemas/` | Machine-readable light-settings contract (`make check` verifies all implementations) |

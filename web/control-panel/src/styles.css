@@ -1,49 +1,7 @@
 :root {
   font: var(--pgl-text-base)/var(--pgl-leading-base) var(--pgl-font-stack);
-  color: var(--el-text-color-primary);
-  background: var(--el-bg-color-page);
-  --el-bg-color: var(--pgl-surface);
-  --el-bg-color-page: var(--pgl-canvas);
-  --el-bg-color-overlay: var(--pgl-surface);
-  --el-mask-color: rgba(26, 26, 46, 0.32);
-  --el-fill-color: var(--pgl-inset);
-  --el-fill-color-light: var(--pgl-inset);
-  --el-fill-color-lighter: var(--pgl-canvas);
-  --el-fill-color-blank: var(--pgl-surface);
-  --el-border-color: var(--pgl-control-border);
-  --el-border-color-light: var(--pgl-divider);
-  --el-border-color-lighter: var(--pgl-divider);
-  --el-text-color-primary: var(--pgl-ink);
-  --el-text-color-regular: var(--pgl-text);
-  --el-text-color-secondary: var(--pgl-muted);
-  --el-text-color-placeholder: var(--pgl-disabled);
-  --el-text-color-disabled: var(--pgl-disabled);
-  --el-color-primary: var(--pgl-action);
-  --el-color-primary-light-3: var(--pgl-action-hover);
-  --el-color-primary-light-5: var(--pgl-accent);
-  --el-color-primary-light-7: var(--pgl-accent-outline);
-  --el-color-primary-light-8: var(--pgl-accent-outline);
-  --el-color-primary-light-9: var(--pgl-accent-fill);
-  --el-color-primary-dark-2: var(--pgl-action-active);
-  --el-color-success: var(--pgl-success);
-  --el-color-success-light-5: #7db8b0;
-  --el-color-success-light-8: #cfe9e5;
-  --el-color-success-light-9: var(--pgl-success-fill);
-  --el-color-warning: var(--pgl-attention);
-  --el-color-warning-light-5: #c9a35c;
-  --el-color-warning-light-8: #f0dfb8;
-  --el-color-warning-light-9: var(--pgl-attention-fill);
-  --el-color-danger: var(--pgl-danger);
-  --el-color-danger-light-8: #f7cfd4;
-  --el-color-danger-light-9: var(--pgl-danger-fill);
-  --el-color-error: var(--pgl-danger);
-  --el-color-error-light-8: #f7cfd4;
-  --el-color-error-light-9: var(--pgl-danger-fill);
-  --el-color-info: var(--pgl-muted);
-  --el-color-info-light-8: var(--pgl-divider);
-  --el-color-info-light-9: var(--pgl-inset);
-  --el-border-radius-base: var(--pgl-radius-md);
-  --el-component-size: var(--pgl-control-height);
+  color: var(--pgl-text);
+  background: var(--pgl-canvas);
   --workstation-width: var(--pgl-page-width);
   --page-gutter: var(--pgl-page-gutter);
 }
@@ -51,124 +9,92 @@
 *, *::before, *::after { box-sizing: border-box }
 body { margin: 0 }
 h1, h2 { margin: 0; font-family: var(--pgl-font-stack); font-weight: 600 }
-h1 { font-size: var(--pgl-text-xl); font-weight: 700; letter-spacing: -.02em; line-height: var(--pgl-leading-display) }
-h2 { font-size: var(--pgl-text-lg); letter-spacing: -.01em; line-height: var(--pgl-leading-snug) }
-.piano-key:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: -3px; z-index: 2 }
+/* Tracking is a Latin refinement; CJK headings read tighter without it. */
+h1 { font-size: var(--pgl-text-xl); font-weight: 700; line-height: var(--pgl-leading-display) }
+h2 { font-size: var(--pgl-text-title); line-height: var(--pgl-leading-snug) }
+html[lang="en"] h1 { letter-spacing: -.02em }
+html[lang="en"] h2 { letter-spacing: -.01em }
+.piano-key:focus-visible { outline: 2px solid var(--pgl-accent); outline-offset: -3px; z-index: 2 }
 
-/* F-pattern skin for Element Plus: flat white controls on paper, one cool
-   hairline, small radii, fast 150 ms feedback. Vermilion is reserved for the
-   primary CTA; steel blue marks focus, selection and toggled controls. */
-.el-button {
-  --el-button-bg-color: var(--pgl-button-bg);
-  --el-button-border-color: var(--pgl-button-border);
-  --el-button-text-color: var(--pgl-ink);
-  --el-button-hover-text-color: var(--pgl-ink);
-  --el-button-hover-bg-color: var(--pgl-inset);
-  --el-button-hover-border-color: var(--pgl-control-border-hover);
-  --el-button-active-text-color: var(--pgl-ink);
-  --el-button-active-border-color: var(--pgl-control-border-hover);
-  --el-button-active-bg-color: var(--pgl-inset);
-  border-radius: var(--pgl-radius-md);
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+/* F-pattern skin for Naive UI. The palette, radii and control sizes live in
+   web/shared/theme.css and reach Naive through src/ui-theme.ts; this block
+   only adds what tokens cannot express: card rhythm, hairline collapse
+   headers, right-aligned settings rows, and visible keyboard focus. */
+:is(.n-button, .n-collapse-item__header):focus-visible {
+  outline: 2px solid var(--pgl-accent);
+  outline-offset: 2px;
 }
-.el-button--primary:not(.is-disabled):not(.is-text):not(.is-link) {
-  background-color: var(--pgl-primary);
-  border-color: var(--pgl-primary);
-  color: var(--pgl-on-action);
+/* The info button and its glyph live in shared/theme.css; the control panel
+   only styles the popover body it renders through Naive. */
+.info-hint-text { display: block }
+.title-with-hint { display: inline-flex; align-items: center; gap: 8px; min-width: 0 }
+.n-button { min-height: var(--pgl-control-height) }
+/* Naive hardcodes 300 ms for its colour transitions; the skin uses 150 ms.
+   These mirror Naive's own nesting with a body prefix so they outrank the
+   injected stylesheet without !important, letting the reduced-motion rule in
+   theme.css still take over. */
+body :is(.n-button, .n-color-picker, .n-radio-group .n-radio-button),
+body .n-collapse .n-collapse-item,
+body .n-collapse .n-collapse-item .n-collapse-item__header,
+body .n-collapse .n-collapse-item .n-collapse-item__header .n-collapse-item__header-main,
+body .n-collapse .n-collapse-item .n-collapse-item__header .n-collapse-item__header-extra { transition-duration: .15s }
+.n-button[aria-pressed="true"]:not(.n-button--disabled) {
+  color: var(--pgl-action);
+  background-color: var(--pgl-accent-fill);
+  border-color: var(--pgl-accent-outline);
 }
-.el-button--primary:not(.is-disabled):not(.is-text):not(.is-link):hover {
-  background-color: var(--pgl-primary-hover);
-  border-color: var(--pgl-primary-hover);
-  color: var(--pgl-on-action);
-}
-.el-button--primary:not(.is-disabled):not(.is-text):not(.is-link):active {
-  background-color: var(--pgl-primary-active);
-  border-color: var(--pgl-primary-active);
-  color: var(--pgl-on-action);
-}
-.el-input__wrapper, .el-textarea__inner {
-  background-color: var(--pgl-input-bg);
-  border-radius: var(--pgl-radius-md);
-  box-shadow: 0 0 0 1px var(--pgl-input-border) inset;
-  transition: box-shadow .15s ease, background-color .15s ease;
-}
-.el-input__wrapper:hover, .el-textarea__inner:hover { box-shadow: 0 0 0 1px var(--pgl-input-border-hover) inset }
-.el-input__wrapper.is-focus, .el-textarea__inner:focus {
-  background-color: var(--pgl-input-bg-focus);
-  box-shadow: 0 0 0 1px var(--pgl-input-border-focus) inset, var(--pgl-focus-glow);
-}
-.el-select__wrapper {
-  background-color: var(--pgl-input-bg);
-  border-radius: var(--pgl-radius-md);
-  box-shadow: 0 0 0 1px var(--pgl-input-border) inset;
-  transition: box-shadow .15s ease, background-color .15s ease;
-}
-.el-select__wrapper.is-hovering:not(.is-focused) { box-shadow: 0 0 0 1px var(--pgl-input-border-hover) inset }
-.el-select__wrapper.is-focused {
-  background-color: var(--pgl-input-bg-focus);
-  box-shadow: 0 0 0 1px var(--pgl-input-border-focus) inset, var(--pgl-focus-glow);
-}
-.el-select__wrapper.is-disabled { background-color: var(--pgl-inset); box-shadow: 0 0 0 1px var(--pgl-divider) inset }
-.el-slider__bar { background-color: var(--pgl-action) }
-.el-slider__button { border-color: var(--pgl-action) }
-.el-switch.is-checked .el-switch__core { background-color: var(--pgl-action); border-color: var(--pgl-action) }
-.el-radio-button__inner {
-  background: var(--pgl-surface);
-  border-color: var(--pgl-button-border);
-  color: var(--pgl-ink);
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
-}
-.el-radio-button:first-child .el-radio-button__inner { border-radius: var(--pgl-radius-md) 0 0 var(--pgl-radius-md) }
-.el-radio-button:last-child .el-radio-button__inner { border-radius: 0 var(--pgl-radius-md) var(--pgl-radius-md) 0 }
-.el-card {
-  --el-card-border-color: var(--pgl-card-border);
-  --el-card-border-radius: var(--pgl-radius-lg);
-  --el-card-bg-color: var(--pgl-surface);
-  box-shadow: var(--pgl-shadow-card);
-  transition: box-shadow .15s ease;
-}
-.el-card:hover { box-shadow: var(--pgl-shadow-card-hover) }
-.el-dialog {
-  --el-dialog-bg-color: var(--pgl-surface);
-  --el-dialog-border-radius: var(--pgl-radius-lg);
-  box-shadow: var(--pgl-shadow-hover);
-}
-.el-dialog__title { font-family: var(--pgl-font-stack); font-size: var(--pgl-text-lg); font-weight: 600; letter-spacing: -.01em; color: var(--pgl-ink) }
-.el-alert { border-radius: var(--pgl-radius-md) }
-.el-tag { border-radius: var(--pgl-radius-sm) }
-@media (prefers-reduced-motion: reduce) {
-  .el-button, .el-input__wrapper, .el-select__wrapper, .el-card { transition: none }
-}
+.n-card.editor, .n-card.keyboard-card { transition: box-shadow .15s ease, border-color .15s ease }
+.n-card.editor:hover, .n-card.keyboard-card:hover { box-shadow: var(--pgl-shadow-card-hover) }
+.n-modal-mask { background-color: var(--pgl-mask) }
+.dialog-text { margin: 0; color: var(--pgl-text); line-height: 1.6 }
 
 .shell-width { width: 100%; max-width: var(--workstation-width); margin-inline: auto; padding-inline: var(--page-gutter) }
 .app-main { background: transparent }
+/* Native scroll containers follow the same tokens as Naive's own scrollbars. */
+.settings-view > main,
+.app-sidebar,
+.piano-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pgl-control-border) transparent;
+}
+.settings-view > main::-webkit-scrollbar,
+.app-sidebar::-webkit-scrollbar,
+.piano-scroll::-webkit-scrollbar { width: 10px; height: 10px }
+.settings-view > main::-webkit-scrollbar-track,
+.app-sidebar::-webkit-scrollbar-track,
+.piano-scroll::-webkit-scrollbar-track { background: transparent }
+.settings-view > main::-webkit-scrollbar-thumb,
+.app-sidebar::-webkit-scrollbar-thumb,
+.piano-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: var(--pgl-control-border);
+  background-clip: content-box;
+}
+.settings-view > main::-webkit-scrollbar-thumb:hover,
+.app-sidebar::-webkit-scrollbar-thumb:hover,
+.piano-scroll::-webkit-scrollbar-thumb:hover { background-color: var(--pgl-control-border-hover) }
 /* The panel pages scroll their content, not the save bar. */
 .app-main--panel { display: flex; flex-direction: column; overflow: hidden; container-type: inline-size }
 .settings-view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden }
-.settings-view > .el-main { flex: 1; min-height: 0; overflow-y: auto }
+.settings-view > main { flex: 1; min-height: 0; overflow-y: auto }
 .save-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 54px;
+  min-height: 60px;
+  padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
 }
-:is(.el-button, .el-link, .el-collapse-item__header):focus-visible {
-  outline: 3px solid var(--pgl-accent);
-  outline-offset: 2px;
+.save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pgl-action-gap);
+  margin-inline-start: auto;
 }
-.el-button { min-height: var(--pgl-control-height) }
-.el-button--primary:not(.is-disabled):not(.is-text):not(.is-link) { color: var(--pgl-on-action) }
-.el-button.is-disabled:not(.is-text):not(.is-link) {
-  --el-button-disabled-bg-color: var(--pgl-inset);
-  --el-button-disabled-border-color: var(--pgl-divider);
-  --el-button-disabled-text-color: var(--pgl-disabled);
-}
-.el-button[aria-pressed="true"]:not(.is-disabled) {
-  color: var(--pgl-action);
-  background: var(--pgl-accent-fill);
-  border-color: var(--pgl-accent-outline);
-}
+.heading-actions { display: flex; flex-wrap: wrap; gap: var(--pgl-action-gap) }
 .workstation {
   padding-block: var(--pgl-heading-top) var(--pgl-section-gap);
   overscroll-behavior-y: contain;
@@ -179,22 +105,12 @@ h2 { font-size: var(--pgl-text-lg); letter-spacing: -.01em; line-height: var(--p
 /* One card rhythm for every page: 20px inset, 16px between title and body,
    no header rule. Card titles get a little extra room above so they never
    crowd the top edge; the management panels mirror the inset and gap. */
-.keyboard-card, .editor {
-  --el-card-border-color: var(--pgl-card-border);
-  --el-card-border-radius: var(--pgl-radius-lg);
-  --el-card-padding: var(--pgl-card-padding);
-}
 .keyboard-card { margin-bottom: var(--pgl-section-gap) }
-.keyboard-card .el-card__header, .editor .el-card__header {
-  padding: var(--pgl-card-padding) var(--pgl-card-padding) var(--pgl-card-gap);
-  border-bottom: 0;
-}
-.keyboard-card .el-card__body, .editor .el-card__body {
-  padding: 0 var(--pgl-card-padding) var(--pgl-card-padding);
-}
-.segments .el-card__body { padding-top: var(--pgl-card-padding) }
+.keyboard-card .n-card-header, .editor .n-card-header { padding-bottom: var(--pgl-card-gap) }
 .keyboard-heading, .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px }
-.selected-note { font: 650 21px/1.2 ui-monospace, Menlo, Consolas, monospace }
+.keyboard-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px }
+.section-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.selected-note { font: 650 21px/1.2 ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums }
 .card-help { display: block; margin-top: var(--pgl-hint-gap); font-size: 13px; line-height: 1.5 }
 
 .piano-scroll { overflow-x: auto; padding-bottom: 3px; overscroll-behavior-x: contain }
@@ -219,10 +135,23 @@ h2 { font-size: var(--pgl-text-lg); letter-spacing: -.01em; line-height: var(--p
 .key-led.shared { height: 9px; background: var(--pgl-attention) }
 .key-led.segment { height: 10px; box-shadow: 0 2px 0 var(--pgl-success) }
 .key-led.active { height: 11px; background: var(--pgl-action) }
-.strip-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: var(--pgl-muted) }
+.strip-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: var(--pgl-muted) }
+/* Each status carries a marker shaped like the mark on the key itself, so the
+   legend does not rely on hue alone: hollow = missing, tall = shared,
+   tall with an underline = segment start. */
+.strip-legend > span { display: inline-flex; align-items: center; gap: 5px }
+.strip-legend :is(.missing-key, .shared-key, .segment-key)::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  border-radius: 1px;
+}
 .strip-legend .missing-key { color: var(--pgl-danger) }
+.strip-legend .missing-key::before { height: 7px; border: 1px solid currentColor; background: transparent }
 .strip-legend .shared-key { color: var(--pgl-attention) }
+.strip-legend .shared-key::before { height: 9px; background: currentColor }
 .strip-legend .segment-key { color: var(--pgl-success) }
+.strip-legend .segment-key::before { height: 10px; background: var(--pgl-accent-outline); box-shadow: 0 2px 0 currentColor }
 .piano-key {
   position: absolute; top: 0; width: calc(100% / 52); height: 93px; padding: 0 0 7px;
   display: flex; align-items: flex-end; justify-content: center;
@@ -239,33 +168,66 @@ h2 { font-size: var(--pgl-text-lg); letter-spacing: -.01em; line-height: var(--p
 .piano-key:disabled:not(.held) { opacity: .55; cursor: default }
 .piano-key:focus-visible { z-index: 2; outline-color: currentColor; outline-offset: -3px }
 
-.editor-grid { row-gap: var(--pgl-section-gap) }
+/* Two-column work areas: lighting keeps a wider editing column beside the
+   follow/standby rail; calibration splits evenly with segments underneath. */
+.editor-grid { display: grid; gap: var(--pgl-section-gap) }
+.lighting-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start }
+.calibration-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.calibration-segments { grid-column: 1 / -1 }
 .editor { height: 100% }
-.setting-form .el-form-item { margin-bottom: var(--pgl-space-4) }
-.setting-form .el-form-item:last-child { margin-bottom: 0 }
-.setting-form .el-form-item__content { justify-content: flex-end }
-.setting-form .el-input-number, .setting-form .el-select { width: min(100%, 158px) }
-.section-actions, .advanced { margin-top: var(--pgl-action-gap) }
-.key-actions, .key-actions .el-space { gap: var(--pgl-action-gap) !important }
-.key-actions .el-button.is-text { padding-inline: 10px }
+/* Loading placeholders mirror the real card grid so the first paint does not
+   jump when the settings arrive. */
+.skeleton-stack { display: grid; gap: var(--pgl-section-gap) }
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--pgl-card-padding);
+  border: 1px solid var(--pgl-card-border);
+  border-radius: var(--pgl-radius-lg);
+  background: var(--pgl-surface);
+}
+.setting-form .n-form-item { margin-bottom: var(--pgl-space-4) }
+.setting-form .n-form-item:last-child { margin-bottom: 0 }
+.setting-form .n-form-item-blank {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px;
+}
+.setting-form .n-input-number, .setting-form .n-select { width: min(100%, 158px) }
+.section-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--pgl-action-gap);
+  margin-top: var(--pgl-action-gap);
+}
+.key-actions { justify-content: space-between }
+/* Adjacent actions share one Naive button group, so borders and radii join;
+   the groups still wrap when a card gets too narrow to hold them in a row. */
+.key-actions .action-group.n-button-group,
+.segment-buttons.n-button-group { flex-wrap: wrap }
+.key-actions .n-button { padding-inline: 10px }
+.key-actions .n-button--primary-type { padding-inline: var(--pgl-button-gutter) }
 .section-actions + [role="status"]:not(:empty), .section-actions + .card-help {
   display: block;
   margin-top: var(--pgl-action-gap);
 }
-.segments .el-collapse { border: 0 }
-.el-collapse { --el-collapse-header-height: 44px; --el-collapse-header-font-size: var(--pgl-text-body) }
-.el-collapse-item__header { font-weight: 600; color: var(--pgl-ink) }
-/* The borderless collapse does not need Element Plus's last-item border overlap. */
-.segments .el-collapse-item:last-child { margin-bottom: 0 }
-.segments .el-collapse-item__title { display: flex; align-items: center }
-.segments .el-collapse-item__wrap { border-bottom: 0 }
-.segments .el-collapse-item__content { padding-bottom: 12px }
-.segment-row { margin-top: 10px; align-items: flex-end }
-.segment-row .el-form-item { margin-bottom: 0 }
-.segment-row .el-input-number, .segment-row .el-select { width: 100% }
-.segment-buttons { min-height: var(--el-component-size); display: flex; align-items: center; justify-content: flex-end }
-.segment-buttons .el-button { padding-inline: 7px }
-.segment-buttons .el-space { gap: var(--pgl-action-gap) !important }
+.advanced, .lighting-advanced { margin-top: var(--pgl-action-gap) }
+:is(.advanced, .lighting-advanced) .n-collapse-item { margin-top: 0 }
+:is(.advanced, .lighting-advanced) .n-collapse-item__header { padding-top: 0 }
+:is(.advanced, .lighting-advanced) .n-collapse-item__content-inner { padding-top: 12px }
+.segments .n-collapse-item { margin-top: 0 }
+.segments .n-collapse-item__header { padding-top: 0; min-height: 32px }
+.segments .n-collapse-item__content-inner { padding-top: 12px }
+.segments .n-empty { padding: 14px 0 }
+.segments-heading { display: flex; align-items: center; gap: 8px }
+.segment-row {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  align-items: end; margin-top: 10px;
+}
+.segment-row .n-form-item { margin-bottom: 0 }
+.segment-row .n-input-number, .segment-row .n-select { width: 100% }
+.segment-buttons {
+  min-height: var(--pgl-control-height);
+  align-items: center; justify-content: flex-end;
+}
+.segment-buttons .n-button { padding-inline: 7px }
 
 .save-bar {
   flex: none;
@@ -276,80 +238,62 @@ h2 { font-size: var(--pgl-text-lg); letter-spacing: -.01em; line-height: var(--p
   max-height: 38dvh;
   overflow: auto;
 }
-.save-content { padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px)); min-height: 60px; box-sizing: border-box }
 .save-content > [role="status"] {
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.5;
 }
-.save-content > .el-space { flex: 0 0 auto; margin-inline-start: auto; max-width: 100% }
-.save-content > .el-space, .page-heading > .el-space, .el-dialog__footer .el-space {
-  gap: var(--pgl-action-gap) !important;
-}
+/* The save bar carries the one piece of state the user must read before
+   leaving: a dot plus text, coloured by how much work is still at risk. */
+.save-status { display: inline-flex; align-items: center; gap: 8px; color: var(--pgl-muted) }
+.save-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
+.save-status[data-tone="saved"] { color: var(--pgl-success) }
+.save-status[data-tone="pending"] { color: var(--pgl-attention) }
+.save-status[data-tone="danger"] { color: var(--pgl-danger) }
+.save-status[data-tone="busy"] { color: var(--pgl-action) }
 
 @media (any-pointer: coarse) {
-  .el-input-number__increase, .el-input-number__decrease { min-width: 30px }
+  .n-input-number .n-button { min-width: 30px }
 }
 @media (max-width: 680px) {
   .save-content { flex-wrap: wrap; gap: var(--pgl-space-1) var(--pgl-space-2) }
   .save-content > [role="status"] { flex: 1 1 12rem }
-  .segment-row .el-col { margin-bottom: 6px }
+  .segment-row { margin-bottom: 6px }
 }
 .lighting-card { height: auto }
 .lighting-grid > :is(.lighting-column, .lighting-side) { display: flex; flex-direction: column; gap: var(--pgl-section-gap) }
-.lighting-form .el-form-item { margin-bottom: var(--pgl-space-4) }
-.lighting-form .el-form-item:last-child { margin-bottom: 0 }
-.lighting-form .el-input-number { width: min(140px, 100%) }
-.lighting-form .el-select { max-width: 244px }
-.lighting-form .el-form-item__label, .setting-form .el-form-item__label {
-  color: var(--el-text-color-secondary);
-  font-size: var(--pgl-text-sm);
-  font-weight: 400;
-}
-.light-slider .el-form-item__content { flex-wrap: nowrap; gap: 14px }
-.light-slider .el-slider {
-  width: auto;
-  flex: 1;
-  padding-inline: 8px;
-  min-width: 0;
-  --el-slider-height: 4px;
-  --el-slider-button-size: 16px;
-  --el-slider-main-bg-color: var(--pgl-accent);
-  --el-slider-runway-bg-color: var(--pgl-divider);
-}
-.lighting-form .el-switch { --el-switch-on-color: var(--pgl-accent) }
-.follow-source .el-radio-button {
-  --el-radio-button-checked-bg-color: var(--pgl-accent-fill);
-  --el-radio-button-checked-border-color: var(--pgl-accent-outline);
-  --el-radio-button-checked-text-color: var(--pgl-action);
-}
-.light-value { min-width: 58px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap }
+.lighting-form .n-form-item { margin-bottom: var(--pgl-space-4) }
+.lighting-form .n-form-item:last-child { margin-bottom: 0 }
+.lighting-form .n-form-item-blank { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.lighting-form .n-input-number { width: min(140px, 100%) }
+.lighting-form .n-select { max-width: 244px }
+.light-slider .n-form-item-blank { flex-wrap: nowrap; gap: 10px }
+.light-slider .n-slider { flex: 1; min-width: 0; padding-inline: 8px }
+.light-value { min-width: 54px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap }
 .field-help { display: block; width: 100%; margin-top: var(--pgl-hint-gap); font-size: 13px; line-height: 1.5 }
 .follow-help { margin-bottom: 12px }
-.note-limit { margin-left: 8px }
+.swatch-row { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0 }
+.note-limit { white-space: nowrap }
 .light-color {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 40px;
-  padding: 3px 10px 3px 3px;
+  height: var(--pgl-control-height);
+  padding: 0 10px 0 2px;
   border: 1px solid var(--pgl-input-border);
   border-radius: var(--pgl-radius-md);
   background: var(--pgl-input-bg);
-  line-height: 1.25;
+  line-height: 1.15;
 }
-.light-color .el-color-picker { display: inline-flex; align-items: center; height: auto }
-.light-color .el-color-picker__trigger { border: 0; padding: 4px; height: 34px; width: 34px }
-.light-color .el-color-picker__color { border-radius: 4px }
-.light-color .el-color-picker__icon { color: #fff; filter: drop-shadow(0 0 2px #000) }
-.light-color small { display: block; font: var(--pgl-text-xs)/1.3 ui-monospace, Menlo, monospace }
-.lighting-advanced { margin-top: var(--pgl-action-gap) }
-.lighting-advanced .el-collapse-item__content { padding-bottom: 4px }
+.light-color .n-color-picker { flex: none; width: 30px; height: 30px }
+.light-color .n-color-picker__value { display: none }
+.light-color small { display: block; font: var(--pgl-text-xs)/1.15 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--pgl-muted) }
+.lighting-advanced .n-collapse-item__content-inner { padding-bottom: 4px }
 
 @media (max-width: 680px), (any-pointer: coarse) {
-  .lighting-form .el-radio-button__inner { min-height: 44px; display: inline-flex; align-items: center }
-  .light-color .el-color-picker__trigger { height: 44px; width: 44px; padding: 6px }
+  .light-color { height: 48px }
+  .light-color .n-color-picker { width: 44px; height: 44px }
 }
 
 /* Keep the preview control available while editing the longer card. The
@@ -374,7 +318,8 @@ h2 { font-size: var(--pgl-text-lg); letter-spacing: -.01em; line-height: var(--p
 .lighting-card:focus-visible { outline: 2px solid var(--pgl-accent); outline-offset: 2px }
 
 @container (max-width: 700px) {
-  .editor-grid > .el-col { flex: 0 0 100%; max-width: 100% }
+  .lighting-grid, .calibration-grid { grid-template-columns: minmax(0, 1fr) }
+  .segment-row { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 
 @media (max-height: 600px) {
@@ -382,17 +327,6 @@ h2 { font-size: var(--pgl-text-lg); letter-spacing: -.01em; line-height: var(--p
   .lighting-toolbar { position: static }
 }
 
-/* Element Plus's pastel ramps are tuned for a white page. Keep the same tags
-   and alerts readable on the night canvas instead of leaving them white. */
-:root[data-theme="dark"] {
-  --el-mask-color: rgba(8, 9, 16, 0.65);
-  --el-color-success-light-5: #3f8a80;
-  --el-color-success-light-8: #2c554f;
-  --el-color-warning-light-5: #8a7444;
-  --el-color-warning-light-8: #5a4c2c;
-  --el-color-danger-light-8: #5c353d;
-  --el-color-error-light-8: #5c353d;
-}
 :root[data-theme="dark"] .piano {
   --piano-natural: #c9d0dc;
   --piano-accidental: #0c0d16;

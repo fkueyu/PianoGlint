@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ElFormItem, ElSlider, ElText } from 'element-plus'
+import { NFormItem, NSlider, NText } from 'naive-ui'
+import InfoHint from './InfoHint.vue'
 
 defineProps<{
   label: string
@@ -8,14 +9,16 @@ defineProps<{
   step?: number
   display: string
   disabled?: boolean
+  hint?: string
 }>()
 const value = defineModel<number>({ required: true })
 </script>
 
 <template>
-  <ElFormItem class="light-slider" :label="label">
-    <ElSlider v-model="value" :min="min" :max="max" :step="step" :disabled="disabled"
-      :show-tooltip="false" :aria-label="label" />
-    <ElText class="light-value" type="info">{{ display }}</ElText>
-  </ElFormItem>
+  <NFormItem class="light-slider" :label="label">
+    <NSlider :value="value" :min="min" :max="max" :step="step" :disabled="disabled"
+      :tooltip="false" :aria-label="label" @update:value="next => value = next" />
+    <NText class="light-value" depth="3">{{ display }}</NText>
+    <InfoHint v-if="hint" :text="hint" />
+  </NFormItem>
 </template>

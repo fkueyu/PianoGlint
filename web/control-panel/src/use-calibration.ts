@@ -40,14 +40,16 @@ export function useCalibration(initial?: SettingsSnapshot) {
   }
 
   async function run(action: () => Promise<void>) {
-    if (pending.value) return
+    if (pending.value) return false
     pending.value = true
     error.value = ''
     notice.value = ''
     commandRevision++
-    try { await action() }
+    let succeeded = false
+    try { await action(); succeeded = true }
     catch (failure) { error.value = failure instanceof Error ? failure.message : '操作未完成。' }
     finally { pending.value = false; commandRevision++ }
+    return succeeded
   }
 
   async function load() {

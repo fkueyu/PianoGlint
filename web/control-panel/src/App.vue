@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { ElAlert, ElConfigProvider } from 'element-plus'
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
-import en from 'element-plus/es/locale/lang/en'
+import { NAlert, NConfigProvider, NMessageProvider, darkTheme, enUS, zhCN } from 'naive-ui'
 import CalibrationPage from './CalibrationPage.vue'
 import LightingPage from './LightingPage.vue'
 import ControlSidebar from './components/ControlSidebar.vue'
 import { createDeviceApi, type DeviceStatus, type SettingsSnapshot } from './device-api.ts'
 import { language, t } from './i18n.ts'
+import { buildThemeOverrides, readThemeTokens } from './ui-theme.ts'
 import { setThemeTextResolver, syncThemeToggles } from '../../shared/theme-mode.js'
 
 const views = { lighting: LightingPage, calibration: CalibrationPage }
@@ -21,8 +20,18 @@ const changing = ref(false)
 const navigationError = ref('')
 const device = shallowRef<DeviceStatus>()
 const online = ref(false)
-const locale = computed(() => language.value === 'en' ? en : zhCn)
+const locale = computed(() => language.value === 'en' ? enUS : zhCN)
+const theme = ref(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+const tokens = ref(readThemeTokens(document.documentElement))
+const themeOverrides = computed(() => buildThemeOverrides(tokens.value))
 setThemeTextResolver(t)
+
+// theme-mode.js writes data-theme and dispatches this event on every change,
+// including storage events from other tabs and system preference changes.
+function syncTheme() {
+  theme.value = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+  tokens.value = readThemeTokens(document.documentElement)
+}
 watch(language, () => syncThemeToggles())
 
 const connection = computed(() => {
@@ -84,25 +93,29 @@ async function restoreHistory() {
 
 onMounted(() => {
   window.addEventListener('popstate', restoreHistory)
+  window.addEventListener('pianoglint-theme', syncTheme)
 })
 onUnmounted(() => {
   window.removeEventListener('popstate', restoreHistory)
+  window.removeEventListener('pianoglint-theme', syncTheme)
 })
 </script>
 
 <template>
-  <ElConfigProvider :locale="locale">
-    <div class="app-shell">
-      <ControlSidebar :current="page" :connection="connection" :connected="online"
-        :changing="changing" :connecting="!device && !!activeView?.busy" @navigate="navigate" />
-      <div class="app-main app-main--panel">
-        <ElAlert v-if="navigationError" class="shell-width navigation-error" type="warning"
-          :title="t(navigationError)" show-icon @close="navigationError = ''" />
-        <div class="settings-view" :inert="changing" :aria-busy="changing">
-          <component :is="views[page]" ref="activeView" :initial="initial" :navigation-pending="changing"
-            @connection="updateConnection" />
+  <NConfigProvider :theme="theme === 'dark' ? darkTheme : null" :theme-overrides="themeOverrides" :locale="locale">
+    <NMessageProvider placement="top" :max="1" :duration="2200" :closable="false">
+      <div class="app-shell">
+        <ControlSidebar :current="page" :connection="connection" :connected="online"
+          :changing="changing" :connecting="!device && !!activeView?.busy" @navigate="navigate" />
+        <div class="app-main app-main--panel">
+          <NAlert v-if="navigationError" class="shell-width navigation-error" type="warning"
+            :title="t(navigationError)" show-icon closable @close="navigationError = ''" />
+          <div class="settings-view" :inert="changing" :aria-busy="changing">
+            <component :is="views[page]" ref="activeView" :initial="initial" :navigation-pending="changing"
+              @connection="updateConnection" />
+          </div>
         </div>
       </div>
-    </div>
-  </ElConfigProvider>
+    </NMessageProvider>
+  </NConfigProvider>
 </template>

@@ -44,7 +44,7 @@ iPad / 跟弹 App  ←─ 蓝牙 MIDI ─→  ESP32-S3  ←─ USB MIDI ─→  
 | 目录 | 内容 |
 | --- | --- |
 | `firmware/piano_glint/` | Arduino 草图入口与分区表；`src/` 下是 MIDI 路由、灯效、曲库、配置服务和内嵌网页 |
-| `web/control-panel/` | Vue 和 Element Plus 实现的灯光设置与灯位校准 |
+| `web/control-panel/` | Vue 和 Naive UI 实现的灯光设置与灯位校准 |
 | `web/management/` | 连接、设备与备份、预设、录音与曲库管理页 |
 | `web/shared/` | 两个前端共用的设计令牌和页头样式 |
 | `schemas/` | 灯光设置契约的机器可读规格（`make check` 校验三处实现一致） |

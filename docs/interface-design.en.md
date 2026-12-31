@@ -28,7 +28,7 @@ These rules cover the device console's six entry points. PianoGlint is used at t
 
 ## Visual tokens
 
-Type sizes, spacing, radii, and status colours live in [theme.css](../web/shared/theme.css); shared navigation and page headings live in [mast.css](../web/shared/mast.css). Element Plus controls reuse the same semantic colours and dimensions. Change tokens first, then components.
+Type sizes, spacing, radii, and status colours live in [theme.css](../web/shared/theme.css); shared navigation and page headings live in [mast.css](../web/shared/mast.css). The control panel uses Naive UI, and [ui-theme.ts](../web/control-panel/src/ui-theme.ts) resolves the CSS tokens into theme overrides at runtime, so the palette has a single source. Change tokens first, then components.
 
 ### F-pattern layout
 
@@ -40,7 +40,7 @@ The page follows the eye-tracking scan: a full top sweep across the heading and 
 | White card | `#FFFFFF` | `#1B1D2D` | Cards, inputs, sidebar, save bar |
 | Inset | `#F1F3F5` | `#232639` | Hover fill, groups, status chips |
 | Hairline | `#E2E8F0` | `#2E3348` | Dividers, card outline, heading rule |
-| Control edge | `#CBD5E1` | `#3B4159` | Input and secondary-button outline |
+| Control edge | `#8A94A6` (hover `#7C8799`) | `#646E8C` (hover `#6F7896`) | Input, select, button, and switch outlines; at least 3:1 on white cards and paper |
 | Ink | `#1A1A2E` | `#F2F3F8` | Headings and key values |
 | Text | `#2E3242` | `#DCDFE9` | Paragraphs, controls, tables |
 | Muted | `#5F6877` | `#A7AEC0` | Help text, placeholders, secondary labels |
@@ -49,15 +49,17 @@ The page follows the eye-tracking scan: a full top sweep across the heading and 
 | Steel blue | `#457B9D` (text and controls `#3A6A89`) | `#8AB6D4` | Links, secondary headings, switches and sliders |
 | Pine | `#2A9D8F` (text `#1F7A70`) | `#5AC9BB` | Ready state and played marks |
 | Sand | `#E9C46A` | `#F0CF7F` | Inline highlight and selection (45% / 30%) |
+| Overlay shadow | `0 8px 24px rgba(26, 26, 46, 0.12)` | `0 12px 32px rgba(0, 0, 0, 0.5)` | Dropdown menus, colour panels, and popovers |
+| Backdrop | `rgba(26, 26, 46, 0.32)` | `rgba(8, 9, 16, 0.65)` | Dialog backdrop |
 
-Body, helper, and button labels keep at least 4.5:1 contrast on the surface they actually sit on. Vermilion `#E63946` is for non-text marks only; when it carries text it deepens to `#D02B3A` (white label 5.1:1), and steel blue `#457B9D` deepens to `#3A6A89` (5.8:1 on white). Status always includes text. Dark mode reuses the same token names and only overrides values under `:root[data-theme="dark"]`; components never add dark-only rules. In dark mode the note charts and waterfall use the same theme background and grid; left hand is cyan-blue, right hand orange, and A/B ranges use a translucent fill while notes stay legible.
+Body, helper, and button labels keep at least 4.5:1 contrast on the surface they actually sit on, and input, select, button, and switch boundaries keep at least 3:1 on white cards while card outlines and dividers stay light hairlines. Vermilion `#E63946` is for non-text marks only; when it carries text it deepens to `#D02B3A` (white label 5.1:1), and steel blue `#457B9D` deepens to `#3A6A89` (5.8:1 on white). Status always includes text. Dark mode reuses the same token names and only overrides values under `:root[data-theme="dark"]`; components never add dark-only rules. In dark mode the note charts and waterfall use the same theme background and grid; left hand is cyan-blue, right hand orange, and A/B ranges use a translucent fill while notes stay legible.
 
 ### Scale and type
 
 | Item | Values and use |
 | --- | --- |
 | Family | One sans family across the product: Inter with system-ui / -apple-system / Segoe UI / PingFang / Microsoft YaHei fallbacks. Hierarchy comes from size and weight (400 body, 600 emphasis, 700 headings) — no serif, no italics. |
-| Sizes | 12 px labels and helper text, 14 px controls and fields, 16 px body (line height 1.7), 20 px card titles (600, line height 1.3), 28–36 px page titles (700, line height 1.15, tracking -0.02em). Short labels may go uppercase with 0.06em tracking. |
+| Sizes | 12 px labels and helper text, 14 px controls and fields, 16 px body (line height 1.7), 17 px card and panel titles (600, line height 1.3), 20 px dialog titles, 28–36 px page titles (700, line height 1.15). Negative tracking is for English headings only — -0.02em on page titles and -0.01em on card titles — while Chinese headings use no tracking. Short labels may go uppercase with 0.06em tracking. |
 | Spacing | 4, 8, 12, 16, 24, 32, and 48 px are the common steps. Card padding 20 px, card gaps 16 px, action gaps 12 px within and between rows, long-page section gaps 48 px. Paragraph spacing 20 px, no first-line indent. |
 | Radius | 4 px for tags and status, 6 px for buttons, inputs, and navigation items, 8 px for cards and dialogs. No full pills except the switch track. |
 | Measure | Body columns stay at 65–75 characters (about 65ch) and large blocks are never centred; settings forms keep their existing two-column/single-column breakpoints and go single-column, left-aligned on narrow screens. |
@@ -70,11 +72,11 @@ Body, helper, and button labels keep at least 4.5:1 contrast on the surface they
 | Cards | White, 1px `#E2E8F0` hairline, 8 px radius, 20 px padding; no shadow at rest, `0 2px 8px rgba(26, 26, 46, 0.06)` on hover. |
 | Heading zone | Page title 28–36 px / 700, left-aligned, with a 1px rule across the content width beneath it; keywords go in the first three words and the lead stays within two lines. |
 | Sidebar and bars | Solid white with a 1px hairline (right / top); no frosted glass. |
-| Buttons | 6 px radius, 36 px high (44 px on touch). Primary CTA is solid vermilion with white text; secondary is white with a `#CBD5E1` outline; hover only changes fill — no lift or scale. Destructive actions use a rose outline on white, or solid red with white text inside confirmation dialogs. |
-| Inputs | White, 1px `#CBD5E1`, 6 px radius; hover edge `#94A3B8`, focus edge `#457B9D` with a 3 px `rgba(69, 123, 157, 0.18)` ring; disabled falls back to the inset fill. |
+| Buttons | 6 px radius, 36 px high (44 px on touch). Primary CTA is solid vermilion with white text; secondary is white with an `#8A94A6` outline; hover only changes fill — no lift or scale. Destructive actions use a rose outline on white, or solid red with white text inside confirmation dialogs. |
+| Inputs | White, 1px `#8A94A6`, 6 px radius; hover edge `#7C8799`, focus edge `#457B9D` with a 3 px `rgba(69, 123, 157, 0.18)` ring; disabled falls back to the inset fill. |
 | Status fills | Ready pine `#1F7A70` on `#E6F4F2`; attention ochre `#8A6414` on `#FBF3DF`; error vermilion `#C22A38` on `#FDECEE`. |
 | Shadows | None at rest. Only two exceptions: card hover `0 2px 8px rgba(26, 26, 46, 0.06)` and dialogs `0 12px 32px rgba(26, 26, 46, 0.14)`. |
-| Motion | 150 ms ease transitions on colour, border, and shadow only — no translation or scaling. `prefers-reduced-motion` removes transitions. |
+| Motion | 150 ms ease transitions on colour, border, and shadow only — no translation or scaling. Naive's built-in 300 ms colour transitions are shortened to 150 ms as well. Under `prefers-reduced-motion` every transition and animation drops to 0.01 ms, including Naive's own component transitions and the management page's keyframes. |
 
 ### Component skins
 
@@ -88,6 +90,30 @@ Body, helper, and button labels keep at least 4.5:1 contrast on the surface they
 | Charts and waterfall | Light: lanes `#F1F3F5`, sharp lanes `#E6EAF0`, notes `#457B9D`, played `#1F7A70`, grid `#D5DBE5`; dark: lanes `#1B1D2D`, notes `#7FB3D3`, played `#4FC3B4`, grid `#333950`. |
 | Selection and highlight | Text selection uses sand at 45% (30% in dark) with no radius; timeline ranges reuse the same hue at 16% fill with a 1px border. |
 
+### Naive UI skin
+
+Buttons, inputs, selects, switches, sliders, cards, dialogs, alerts, and collapse sections in the control panel are rendered by Naive UI. [ui-theme.ts](../web/control-panel/src/ui-theme.ts) reads the active theme tokens from `theme.css` and builds the `NConfigProvider` `themeOverrides`; switching between light and dark swaps tokens rather than adding a second set of component styles. `styles.css` keeps only what tokens cannot express: card header and body rhythm, hairline collapse sections, form row alignment, focus rings, and the two-column/single-column grids.
+
+On top of the F-pattern baseline, the control panel adds these refinements:
+
+| Item | Rule |
+| --- | --- |
+| Form labels | 12 px / 500 weight in the secondary text colour — lighter than body copy without fading into grey. |
+| Numerals | LED indexes, hex colours, slider readouts, and note names use tabular figures (`tabular-nums`) so values do not jitter. |
+| Alerts | Tinted fill (`#E6F4F2` / `#FBF3DF` / `#FDECEE` / `#EDF3F7`) with a matching 1px border and a status icon; 600 title, 13 px body. |
+| Overlays | Dropdown menus and dialogs use cool-tone shadows (`--pgl-shadow-popover`, `--pgl-shadow-hover`), and the backdrop uses `--pgl-mask` so it stays in the paper palette instead of turning black. |
+| Focus | Outline rings are uniformly 2 px steel blue with `outline-offset: 2px` (buttons, collapse headers, navigation, theme and language buttons, info icons, and management-page controls); inputs and segmented controls (`NRadioButton`) use a 1 px steel-blue edge plus a 3 px soft halo, never relying on hover. |
+| Card titles | Card and panel titles are 17 px / 600 (`--pgl-text-title`), between the 14 px form text and the 28–36 px page title; dialog titles stay 20 px. |
+| Control boundaries | Input, select, button, switch, and status-chip outlines use `--pgl-control-border` / `--pgl-input-border` (light `#8A94A6`, dark `#646E8C`), at least 3:1 on white cards; card outlines and dividers stay light `#E2E8F0`, so hierarchy still comes from hairlines and space. |
+| Info icons | Explanatory, secondary copy moves behind a 24 px ⓘ button next to the control or card title (32 px on coarse pointers): click or Enter opens the popover, Escape and outside clicks close it, and the button's accessible name is the hint text. Management-panel descriptions use the same button beside the panel title, with a fixed popover that scrolling panels cannot clip; without JavaScript the description stays inline. Only hints that change the next action (current mode description, follow source, keyboard controls) stay visible. |
+| Dual-coded legend | Keyboard-status legend items carry a mark matching the key itself in addition to text colour: hollow short bar = no LED, solid tall bar = shared LED, steel bar with an underline = segment start. Colour is never the only cue. |
+| Status tags | Ready uses a soft pine fill without a border; info and attention use white with a hairline border; 4 px radius, 12 px text. |
+| Save-bar status | A 7 px dot plus 13 px text: saved is pine, pending edits or unsaved previews are sand, offline or errors are vermilion, and in-flight work is steel blue — the one thing to read before leaving a page is no longer grey. |
+| Swatches and skeletons | The colour picker matches neighbouring controls at `--pgl-control-height` (36 px, 48 px on touch); loading skeletons mirror the real card grid (7:5 for lighting, keyboard card plus two columns for calibration) so the first paint does not jump. |
+| Scrollbars | Native scroll containers (page, sidebar, keyboard strip) use thin `--pgl-control-border` scrollbars, the same token as Naive's own scrollbars. |
+| Button groups | Adjacent actions for one step share an `NButtonGroup` (previous/next/restore auto LED and preview/apply-and-test-next in per-key calibration; pick-key/remove in a segment row): borders and radii join and spacing tightens, while narrow cards can still wrap. |
+| Save receipt | A successful save shows a 2.2 s toast at the top of the page (white, cool shadow, pine icon, 13 px). Screen readers hear the save bar's `role="status"` instead, so the toast is not announced twice. |
+
 ## Components and feedback
 
 | Component | Rule |
@@ -95,7 +121,7 @@ Body, helper, and button labels keep at least 4.5:1 contrast on the surface they
 | Action groups | Actions for one step share a row and wrap naturally. One primary action per group. Long filenames, versions, errors, and results each take a line. |
 | Targets and focus | Common desktop actions are at least 36 px high; narrow screens or coarse pointers use 44 px. Piano keys and chart points keep their shape and also offer a form or keyboard path. Focus and current-page state are independently visible. |
 | Collapsible sections | Keep headings clear. First-use actions are directly reachable; diagnostics and advanced effects expand on demand. Expanded content gets spacing; collapsed content takes no blank space. |
-| Form help | Stay next to the control. Explain current state and the next action. Keep the action position while running; local feedback appears near its source. |
+| Form help | Stay next to the control. Explain current state and the next action; longer background explanations move behind the info icon beside the control. Keep the action position while running; local feedback appears near its source. |
 | Save bar | **Revert changes** left, **Save settings** right. Lighting and calibration show save state. The management page shows a save bar on the relevant page when a device preview is pending. Status can wrap and content can scroll above the bar. |
 | Confirmation dialog | Name the action and object; order is Cancel, Confirm. Management dialogs focus Cancel and support Esc. Destructive actions are red and keep an explicit label. |
 | Progress | Upload follows bytes sent by the browser and shows restart only after the device confirms verification. Playback time stays visible, and screen-reader status announces stage changes. |

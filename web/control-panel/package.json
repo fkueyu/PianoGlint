@@ -1,6 +1,6 @@
 {
   "name": "pianoglint-control-panel",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,7 +16,7 @@
     "lint:page": "node scripts/lint-page.mjs"
   },
   "dependencies": {
-    "element-plus": "2.13.7",
+    "naive-ui": "2.45.3",
     "vue": "3.5.33"
   },
   "devDependencies": {

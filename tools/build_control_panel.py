@@ -46,7 +46,7 @@ def offline_page(output):
     if re.search(r'<(?:script|link)\b[^>]*(?:src|href)=', page):
         raise ValueError("The control panel must run without external assets")
     digest = b64encode(sha256(script.encode("utf-8")).digest()).decode("ascii")
-    # Element Plus positions overlays with inline styles. Only the compiled
+    # Naive UI positions overlays with inline styles. Only the compiled
     # script is allowed to execute. The device also validates API mutations.
     policy = (f"default-src 'none'; script-src 'sha256-{digest}'; "
               "style-src 'unsafe-inline'; connect-src 'self'; img-src data:; "

@@ -9,8 +9,8 @@
   --pgl-surface: #ffffff;
   --pgl-inset: #f1f3f5;
   --pgl-divider: #e2e8f0;
-  --pgl-control-border: #cbd5e1;
-  --pgl-control-border-hover: #94a3b8;
+  --pgl-control-border: #8a94a6;
+  --pgl-control-border-hover: #7c8799;
   --pgl-ink: #1a1a2e;
   --pgl-text: #2e3242;
   --pgl-muted: #5f6877;
@@ -34,8 +34,10 @@
   --pgl-accent-fill: #edf3f7;
   --pgl-success: #1f7a70;
   --pgl-success-fill: #e6f4f2;
+  --pgl-success-border: #bfe0da;
   --pgl-attention: #8a6414;
   --pgl-attention-fill: #fbf3df;
+  --pgl-attention-border: #ecd8a6;
   --pgl-danger: #c22a38;
   --pgl-danger-fill: #fdecee;
   --pgl-danger-border: #f0b9bf;
@@ -45,27 +47,31 @@
   --pgl-bar-bg: #ffffff;
   --pgl-input-bg: #ffffff;
   --pgl-input-bg-focus: #ffffff;
-  --pgl-input-border: #cbd5e1;
-  --pgl-input-border-hover: #94a3b8;
+  --pgl-input-border: #8a94a6;
+  --pgl-input-border-hover: #7c8799;
   --pgl-input-border-focus: #457b9d;
   --pgl-button-bg: #ffffff;
-  --pgl-button-border: #cbd5e1;
+  --pgl-button-border: #8a94a6;
   /* Selection is the sand inline highlight: translucent, no radius. */
   --pgl-selection: rgba(233, 196, 106, 0.45);
   --pgl-focus-glow: 0 0 0 3px rgba(69, 123, 157, 0.18);
   --pgl-shadow-card: none;
   --pgl-shadow-card-hover: 0 2px 8px rgba(26, 26, 46, 0.06);
+  --pgl-shadow-popover: 0 8px 24px rgba(26, 26, 46, 0.12);
   --pgl-shadow-hover: 0 12px 32px rgba(26, 26, 46, 0.14);
+  --pgl-mask: rgba(26, 26, 46, 0.32);
   --pgl-shadow-button: none;
   --pgl-shadow-button-hover: none;
   --pgl-shadow-button-active: none;
   /* Type: Inter plus system fallbacks, one family for the whole product.
-     Six sizes (12, 14, 16, 20, 28–36), three leadings, weight does the rest. */
+     Sizes: 12, 14, 16, 17 (card and panel titles), 20 (dialogs), 28–36 (page
+     titles); three leadings, weight does the rest. */
   --pgl-text-xs: 12px;
   --pgl-text-sm: 12px;
   --pgl-text-body: 14px;
   --pgl-text-base: 16px;
   --pgl-text-md: 16px;
+  --pgl-text-title: 17px;
   --pgl-text-lg: 20px;
   --pgl-text-xl: clamp(28px, 3.4vw, 36px);
   --pgl-leading-display: 1.15;
@@ -112,8 +118,52 @@ body {
 }
 ::selection { background: var(--pgl-selection) }
 
+/* Secondary explanations sit behind a 24 px info control (32 px on touch):
+   the control panel opens a Naive popover, the management page a fixed
+   popover. Both share the button and its glyph. */
+.info-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--pgl-muted);
+  cursor: pointer;
+  transition: color .15s ease, background-color .15s ease;
+}
+.info-hint:hover { color: var(--pgl-ink); background: var(--pgl-inset) }
+.info-hint:focus-visible { outline: 2px solid var(--pgl-accent); outline-offset: 2px }
+.info-hint-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: 700 9px/1 var(--pgl-font-stack);
+}
+
+/* Motion is colour and border only, so the reduced-motion setting can shorten
+   every transition at once. This also reaches Naive UI's own component
+   transitions and the management page's keyframe animations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media (max-width: 680px), (any-pointer: coarse) {
   :root { --pgl-control-height: var(--pgl-action-height) }
+  .info-hint { width: 32px; height: 32px }
 }
 @media (max-width: 680px) {
   :root { --pgl-heading-top: var(--pgl-space-4) }
@@ -127,8 +177,8 @@ body {
   --pgl-surface: #1b1d2d;
   --pgl-inset: #232639;
   --pgl-divider: #2e3348;
-  --pgl-control-border: #3b4159;
-  --pgl-control-border-hover: #55607e;
+  --pgl-control-border: #646e8c;
+  --pgl-control-border-hover: #6f7896;
   --pgl-ink: #f2f3f8;
   --pgl-text: #dcdfe9;
   --pgl-muted: #a7aec0;
@@ -147,8 +197,10 @@ body {
   --pgl-accent-fill: #223247;
   --pgl-success: #5ac9bb;
   --pgl-success-fill: #173331;
+  --pgl-success-border: #2c554f;
   --pgl-attention: #f0cf7f;
   --pgl-attention-fill: #332b1a;
+  --pgl-attention-border: #5a4c2c;
   --pgl-danger: #ff8a94;
   --pgl-danger-fill: #3a1f29;
   --pgl-danger-border: #5e2f38;
@@ -157,16 +209,18 @@ body {
   --pgl-bar-bg: #1b1d2d;
   --pgl-input-bg: #1b1d2d;
   --pgl-input-bg-focus: #202336;
-  --pgl-input-border: #3b4159;
-  --pgl-input-border-hover: #4b5370;
+  --pgl-input-border: #646e8c;
+  --pgl-input-border-hover: #6f7896;
   --pgl-input-border-focus: #8ab6d4;
   --pgl-button-bg: #1b1d2d;
-  --pgl-button-border: #3b4159;
+  --pgl-button-border: #646e8c;
   --pgl-selection: rgba(240, 207, 127, 0.30);
   --pgl-focus-glow: 0 0 0 3px rgba(138, 182, 212, 0.24);
   --pgl-shadow-card: none;
   --pgl-shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --pgl-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.5);
   --pgl-shadow-hover: 0 16px 40px rgba(0, 0, 0, 0.50);
+  --pgl-mask: rgba(8, 9, 16, 0.65);
   --pgl-shadow-button: none;
   --pgl-shadow-button-hover: none;
   --pgl-shadow-button-active: none;

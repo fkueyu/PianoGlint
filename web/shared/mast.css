@@ -180,10 +180,11 @@
   font-size: var(--pgl-text-xl);
   font-weight: 700;
   line-height: var(--pgl-leading-display);
-  letter-spacing: -.02em;
   color: var(--pgl-ink);
   margin: 0;
 }
+/* Tracking is a Latin refinement; CJK headings read tighter without it. */
+html[lang="en"] .page-heading h1 { letter-spacing: -.02em }
 
 @media (max-width: 680px) {
   .app-shell {

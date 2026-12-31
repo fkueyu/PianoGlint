@@ -52,7 +52,7 @@ Each definition is written once and referenced elsewhere. Update this table befo
 - **Firmware web layer**: `web_server.cpp` owns routing, response headers, and device tasks; `web_wifi`, `web_settings`, `web_library`, and `web_firmware` handle provisioning, settings/scenes, the library, and OTA respectively. Shared declarations live in `web_internal.h`.
 - **Lighting**: `piano_lights.cpp` owns state, commands, and MIDI routing. Rendering is split across `piano_lights_render/effects/colors/standby/compose`; standby effects are isolated in `piano_lights_standby.cpp`.
 - **Library**: `midi_library.cpp` handles entries and files, `practice_presets.cpp` handles practice presets, and `library_backup.cpp` handles library backup/restore. They share `midi_library_internal.h`.
-- **Control panel**: Vue + Element Plus serves `/lighting` and `/calibration`, the only pages that need complex forms and live preview.
+- **Control panel**: Vue + Naive UI serves `/lighting` and `/calibration`, the only pages that need complex forms and live preview.
 - **Management page**: native HTML/JS for connections, device/backup, scenes, recording, and the library. Scripts under `web/management/` are concatenated in `qr → index → device → presets → connection → library → scenes → monitor → practice → panels` order; shared helpers are in the earliest shell, panel refresh and leave protection in the last `panels.js`.
 - **Shared front end**: both pages use the `mast.css` shell, `theme.css` tokens, and `theme-mode.js`. Change shared files when touching navigation, themes, or card scale so the two UIs cannot drift.
 

@@ -240,7 +240,7 @@
 <form class="library-rename" id="libraryRename" hidden><div class="field"><label for="libraryName">新名称</label><input id="libraryName" type="text" maxlength="60" required autocomplete="off"></div><div class="actions"><button class="btn primary" id="libraryRenameSave" type="submit">保存名称</button><button class="btn quiet" id="libraryRenameCancel" type="button">取消</button></div></form></details>
 </div>
 <div class="panel" id="recorder">
-<div class="panelhead"><div><h2 id="recorderTitle" tabindex="-1">演奏录音</h2><p class="hint">记录钢琴按键、延音踏板和 App 试听（MIDI），结束时可保存到曲库。每段最多 5 分钟，密集演奏可能提前录满。</p></div></div>
+<div class="panelhead"><div><h2 id="recorderTitle" tabindex="-1">演奏录音</h2><p class="hint" data-info-hint>记录钢琴按键、延音踏板和 App 试听（MIDI），结束时可保存到曲库。每段最多 5 分钟，密集演奏可能提前录满。</p></div></div>
 <p class="hint" id="recordStatus" role="status">正在读取录音状态…</p>
 <div class="actions">
 <button class="btn primary" id="recordStart" disabled>开始录音</button>
@@ -253,7 +253,7 @@
 
 <section id="scenes" aria-labelledby="nav-scenes" hidden>
 <div class="panel">
-<div class="panelhead"><div><h2 id="lightPresets" tabindex="-1">灯光预设</h2><p class="hint">选一组内置渐变，试亮后可以保存。最多可收藏 4 组自定义预设。</p></div></div>
+<div class="panelhead"><div><h2 id="lightPresets" tabindex="-1">灯光预设</h2><p class="hint" data-info-hint>选一组内置渐变，试亮后可以保存。最多可收藏 4 组自定义预设。</p></div></div>
 <div class="preset-palette">
 <div class="presets" id="presets"></div>
 <button class="btn" id="testPreset" disabled>试亮配色</button>
@@ -263,7 +263,7 @@
 <div class="field"><label for="presetName">新预设名称</label><input id="presetName" type="text" maxlength="20" autocomplete="off" aria-describedby="presetNameHint" placeholder="例如 夜间练琴"><p class="hint" id="presetNameHint"></p><div class="actions"><button class="btn" id="storePreset" disabled>加入预设</button></div></div>
 </div></div>
 <div class="panel" id="scenePanel" hidden>
-<div class="panelhead"><div><h2>踏板灯光场景</h2><p class="hint">每组可保存一套踏板和预设顺序。选择一组后，用踏板轮换该组预设。</p></div><button class="btn" id="sceneAdd" disabled>新建场景组</button></div>
+<div class="panelhead"><div><h2>踏板灯光场景</h2><p class="hint" data-info-hint>每组可保存一套踏板和预设顺序。选择一组后，用踏板轮换该组预设。</p></div><button class="btn" id="sceneAdd" disabled>新建场景组</button></div>
 <div class="field"><label for="sceneGroup">场景组</label><select id="sceneGroup" disabled></select></div>
 <div class="fields panel-note scene-group-fields">
 <div class="field"><label for="sceneGroupName">组名</label><input type="text" id="sceneGroupName" maxlength="20" autocomplete="off" disabled></div>

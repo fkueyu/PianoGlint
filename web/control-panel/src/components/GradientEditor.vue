@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ElButton, ElOption, ElSelect, ElText } from 'element-plus'
+import { NButton, NSelect, NText } from 'naive-ui'
 import { maxGradientStops, toHex, type GradientStop, type RGB } from '../lighting.ts'
 import { noteName, notes } from '../mapping.ts'
 import LightColor from './LightColor.vue'
@@ -21,7 +21,19 @@ const ramp = computed(() => {
   const colors = anchors.value.map(([note, color]) => `${toHex(color)} ${(note - props.range.low) * 100 / span}%`)
   return `linear-gradient(90deg, ${colors.join(', ')})`
 })
-const availableNotes = computed(() => notes.filter(note => inside(note) && !stops.value.some(([used]) => used === note)))
+const insideNotes = computed(() => notes.filter(note => inside(note)))
+const availableCount = computed(() => {
+  const used = new Set(stops.value.map(([note]) => note))
+  return insideNotes.value.filter(note => !used.has(note)).length
+})
+
+/** Options for one stop: every free note in range, plus that stop's own note. */
+function noteOptions(note: number) {
+  const used = new Set(stops.value.map(([usedNote]) => usedNote))
+  return insideNotes.value
+    .filter(key => key === note || !used.has(key))
+    .map(key => ({ label: t(noteName(key) + (inside(key) ? '' : '（音域外）')), value: key }))
+}
 
 function changeStop(index: number, stop: GradientStop) {
   stops.value = stops.value.map((value, at) => at === index ? stop : value).sort(([a], [b]) => a - b)
@@ -50,30 +62,29 @@ function removeStop(index: number) {
   <div class="gradient-editor">
     <div class="gradient-ramp" :style="{ background: ramp }" aria-hidden="true"></div>
     <div class="gradient-range">
-      <ElText size="small" type="info">{{ t(noteName(range.low)) }}</ElText>
-      <ElText v-if="range.high !== range.low" size="small" type="info">{{ t(noteName(range.high)) }}</ElText>
+      <NText depth="3">{{ t(noteName(range.low)) }}</NText>
+      <NText v-if="range.high !== range.low" depth="3">{{ t(noteName(range.high)) }}</NText>
     </div>
     <div v-for="([note, color], index) in stops" :key="note" class="gradient-stop">
-      <ElSelect :model-value="note" filterable :disabled="disabled" :aria-label="t('渐变色点 ' + (index + 1) + ' 的琴键')"
-        @update:model-value="value => changeStop(index, [value, color])">
-        <ElOption v-for="key in [...availableNotes, note].sort((a, b) => a - b)" :key="key" :value="key"
-          :label="t(noteName(key) + (inside(key) ? '' : '（音域外）'))" />
-      </ElSelect>
+      <NSelect :value="note" :options="noteOptions(note)" filterable :disabled="disabled"
+        :aria-label="t('渐变色点 ' + (index + 1) + ' 的琴键')"
+        @update:value="value => changeStop(index, [Number(value), color])" />
       <LightColor :model-value="color" :label="t(noteName(note) + ' 颜色')" :disabled="disabled"
         @update:model-value="value => changeStop(index, [note, value])" />
-      <ElButton text type="danger" :disabled="disabled" :aria-label="t('移除 ' + noteName(note) + ' 色点')" @click="removeStop(index)">{{ t("移除") }}</ElButton>
+      <NButton text type="error" :disabled="disabled" :aria-label="t('移除 ' + noteName(note) + ' 色点')"
+        @click="removeStop(index)">{{ t("移除") }}</NButton>
     </div>
-    <ElButton v-if="availableNotes.length" :disabled="disabled || stops.length >= maxGradientStops"
-      @click="addStop">{{ t("添加色点") }}</ElButton>
-    <ElText v-if="stops.length >= maxGradientStops" class="field-help" size="small" type="info">{{ t("最多 6 个色点。") }}</ElText>
+    <NButton v-if="availableCount" :disabled="disabled || stops.length >= maxGradientStops"
+      @click="addStop">{{ t("添加色点") }}</NButton>
+    <NText v-if="stops.length >= maxGradientStops" class="field-help" depth="3">{{ t("最多 6 个色点。") }}</NText>
   </div>
 </template>
 
 <style scoped>
 .gradient-editor { width: 100%; line-height: 1.4 }
 .gradient-ramp { height: 12px; border-radius: var(--pgl-radius-sm); box-shadow: inset 0 0 0 1px var(--pgl-control-border) }
-.gradient-range { display: flex; justify-content: space-between; margin: 4px 0 8px }
+.gradient-range { display: flex; justify-content: space-between; margin: 4px 0 8px; font-size: var(--pgl-text-xs) }
 .gradient-stop { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pgl-action-gap); margin-bottom: var(--pgl-action-gap) }
-.gradient-stop .el-select { flex: 1 1 86px; max-width: 140px; min-width: 0 }
-.gradient-stop .el-button { padding-inline: 6px }
+.gradient-stop .n-select { flex: 1 1 86px; max-width: 140px; min-width: 0 }
+.gradient-stop .n-button { padding-inline: 6px }
 </style>

@@ -7,7 +7,7 @@
 ```text
                 ┌─────────────── 浏览器 ───────────────┐
                 │ /            管理页（原生 HTML/JS）  │
-                │ /lighting    控制面板（Vue + Element）│
+                │ /lighting    控制面板（Vue + Naive UI）│
                 └───────────────────┬──────────────────┘
                                     │ HTTP JSON
                 ┌───────────────────┴──────────────────┐
@@ -52,7 +52,7 @@
 - **固件 Web 层**按资源拆分：`web_server.cpp` 负责路由、响应头和设备任务；`web_wifi`、`web_settings`、`web_library`、`web_firmware` 分别处理配网、设置/场景、曲库和 OTA。共享声明集中在 `web_internal.h`。
 - **灯效**由 `piano_lights.cpp` 负责状态、命令和 MIDI 路由；渲染拆成 `piano_lights_render/effects/colors/standby/compose` 五个实现文件。待机效果只在 `piano_lights_standby.cpp` 内修改。
 - **曲库**由 `midi_library.cpp`（条目与文件）、`practice_presets.cpp`、`library_backup.cpp` 组成；它们共用 `midi_library_internal.h`。
-- **控制面板**是 Vue + Element Plus，负责 `/lighting` 和 `/calibration`；只有这两个页面需要复杂表单和实时试亮。
+- **控制面板**是 Vue + Naive UI，负责 `/lighting` 和 `/calibration`；只有这两个页面需要复杂表单和实时试亮。
 - **管理页**是原生 HTML/JS，负责连接、设备备份、场景、录音和曲库。脚本在 `web/management/` 下按 `qr → index → device → presets → connection → library → scenes → monitor → practice → panels` 拼接；共享工具在最早的 shell，面板刷新和离开保护在最后的 `panels.js`。
 - **两个前端共用** `mast.css` 外壳、`theme.css` 令牌和 `theme-mode.js`；修改导航、主题或卡片尺度时必须改共享文件，避免两套界面漂移。
 
