@@ -9,6 +9,12 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
+## [0.3.1] - 2026-12-31
+
+### Fixed
+
+- The LED strip progress bar no longer flickers during a firmware update: it eases toward the latest written position at about 50 Hz instead of jumping with each network chunk, and the head LED ramps continuously. The last pixel stays dark while writing, the bar turns blue while verifying, and the strip fills green when verification succeeds.
+
 ## [0.3.0] - 2026-12-31
 
 ### Changed

@@ -63,7 +63,7 @@ The settings-contract check compares `schemas/light-settings.json` with firmware
 | Playback and preview | Check immediate key response, fading, velocity, pedal, rainbow, and neighbor LEDs. Pulse release fades from the inner edge frame by frame. Velocity rainbow blends soft to hard colors; a higher velocity curve brings soft notes closer to the hard color. Standby and preview show both endpoints across the range. |
 | Follow and finish | Check current cues, next-group preview, wrong notes, and restart. Key, group, disconnect, and clear events switch immediately. |
 | Calibration, presets, preview | Calibration targeting and RGB tests follow actions. During preview, color edits keep the settings cross-fade. |
-| OTA | Lit length follows written bytes; the first LED shows sub-LED progress. A full green strip appears after verification. |
+| OTA | Lit length eases toward the written position at about 50 Hz, so the bar glides instead of jumping with network chunks and the head LED ramps continuously to show sub-LED progress. Verifying keeps the length in blue, and the whole strip turns green after verification. |
 
 ## Build the firmware
 

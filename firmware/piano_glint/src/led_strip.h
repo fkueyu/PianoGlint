@@ -27,6 +27,7 @@ public:
 
 private:
     bool transmit(size_t length);
+    void refreshFirmwareUpdate(uint32_t now);
 
     static bool IRAM_ATTR onTransDone(rmt_channel_handle_t channel,
                                       const rmt_tx_done_event_data_t *event,
@@ -59,10 +60,11 @@ private:
     Waveform waveform;
     size_t lastCount = 0;
     LightColorOrder lastOrder = LightColorOrder::Grb;
-    LightRgb updateColor{};
     LightColorOrder updateOrder = LightColorOrder::Grb;
-    size_t updateCount = 0, updateLit = 0;
-    unsigned updateFront = 0;
+    FirmwareUpdateStage updateStage = FirmwareUpdateStage::Idle;
+    size_t updateCount = 0;
+    uint32_t updateLevel = 0, updateTarget = 0, updateShownLevel = 0, updateFrameAt = 0;
+    LightRgb updateShownColor{};
     LightRgb statusColor{};
     bool statusOn = false;
     bool frameKnown = false, updating = false;

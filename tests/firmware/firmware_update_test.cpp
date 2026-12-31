@@ -7,21 +7,40 @@
 
 int main() {
     using Stage = FirmwareUpdateStage;
-    assert(firmwareUpdateLitPixels({Stage::Idle}, 176) == 0);
-    assert(firmwareUpdateLitPixels({Stage::Starting, 0, 1024}, 176) == 1);
-    assert(firmwareUpdateLitPixels({Stage::Writing, 256, 1024}, 176) == 44);
-    assert(firmwareUpdateLitPixels({Stage::Writing, 512, 1024}, 176) == 88);
-    assert(firmwareUpdateLitPixels({Stage::Writing, 1023, 1024}, 176) == 175);
-    assert(firmwareUpdateLitPixels({Stage::Verifying, 1024, 1024}, 176) == 175);
-    assert(firmwareUpdateLitPixels({Stage::Complete, 1024, 1024}, 176) == 176);
-    assert(firmwareUpdateLitPixels({Stage::Writing, 1, 1024}, 1) == 1);
-    assert(firmwareUpdateLitPixels({Stage::Verifying, 1024, 1024}, 1) == 1);
-    assert(firmwareUpdateLitPixels({Stage::Complete, 1024, 1024}, 0) == 0);
-    assert(firmwareUpdateLitPixels({Stage::Writing, 1500000, 3000000}, 512) == 256);
-    assert(firmwareUpdateFrontLevel({Stage::Writing, 96, 1024}, 16) == 127);
-    assert(firmwareUpdateFrontLevel({Stage::Writing, 128, 1024}, 16) == 0);
-    assert(firmwareUpdateFrontLevel({Stage::Writing, 1020, 1024}, 16) == 0);
-    assert(firmwareUpdateFrontLevel({Stage::Verifying, 512, 1024}, 16) == 0);
+    assert(firmwareUpdateLevel({Stage::Idle}, 176) == 0);
+    assert(firmwareUpdateLevel({Stage::Starting, 0, 1024}, 176) == 256);
+    assert(firmwareUpdateLevel({Stage::Writing, 256, 1024}, 176) == 44u * 256);
+    assert(firmwareUpdateLevel({Stage::Writing, 512, 1024}, 176) == 88u * 256);
+    assert(firmwareUpdateLevel({Stage::Writing, 1023, 1024}, 176) == 175u * 256);
+    assert(firmwareUpdateLevel({Stage::Verifying, 1024, 1024}, 176) == 175u * 256);
+    assert(firmwareUpdateLevel({Stage::Complete, 1024, 1024}, 176) == 176u * 256);
+    assert(firmwareUpdateLevel({Stage::Writing, 1, 1024}, 1) == 256);
+    assert(firmwareUpdateLevel({Stage::Verifying, 1024, 1024}, 1) == 256);
+    assert(firmwareUpdateLevel({Stage::Complete, 1024, 1024}, 0) == 0);
+    assert(firmwareUpdateLevel({Stage::Writing, 1500000, 3000000}, 512) == 256u * 256);
+    assert(firmwareUpdateLevel({Stage::Writing, 96, 1024}, 16) == 1u * 256 + 128);
+    assert(firmwareUpdateLevel({Stage::Writing, 128, 1024}, 16) == 2u * 256);
+    assert(firmwareUpdateLevel({Stage::Writing, 1020, 1024}, 16) == 15u * 256);
+    // The last pixel stays dark until the update completes.
+    assert(firmwareUpdateLevel({Stage::Writing, 1024, 1024}, 16) == 15u * 256);
+    assert(firmwareUpdateLevel({Stage::Verifying, 512, 1024}, 16) == 15u * 256);
+    assert(firmwareUpdateLevel({Stage::Writing, 0, 1024}, 16) == 256);
+    // Easing moves toward the target without overshooting or drifting back.
+    assert(firmwareUpdateLevelAdvance(256, 256) == 256);
+    assert(firmwareUpdateLevelAdvance(256, 1000) == 256 + (744 + 2) / 3);
+    assert(firmwareUpdateLevelAdvance(256, 257) == 257);
+    assert(firmwareUpdateLevelAdvance(1200, 1000) == 1000);
+    uint32_t level = 256;
+    for (unsigned frame = 0; frame < 40; ++frame) level = firmwareUpdateLevelAdvance(level, 10000);
+    assert(level == 10000);
+    // Each frame only moves forward, so the head pixel ramps smoothly.
+    level = 256;
+    for (unsigned frame = 0; frame < 12; ++frame) {
+        const uint32_t next = firmwareUpdateLevelAdvance(level, 10000);
+        assert(next > level || next == 10000);
+        assert(next <= 10000);
+        level = next;
+    }
     std::array<uint8_t, firmwareImagePrefixSize> prefix{};
     prefix[0] = 0xe9;
     prefix[1] = 6;

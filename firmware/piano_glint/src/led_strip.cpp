@@ -1,6 +1,13 @@
 // WS2815 output over RMT/DMA (see led_strip.h).
 #include "led_strip.h"
 
+namespace {
+// The OTA progress bar eases toward each reported position at this frame rate.
+// Reports arrive only as fast as the network delivers chunks, so redrawing on
+// arrival would make the bar jump and its head pixel flicker.
+constexpr uint32_t firmwareUpdateFrameMs = 20;
+}
+
 bool LedStrip::begin(const LightSettings &settings) {
     rmt_tx_channel_config_t config{};
     config.gpio_num = static_cast<gpio_num_t>(dataPin);
@@ -39,6 +46,7 @@ bool LedStrip::ready() const { return channel != nullptr; }
 void LedStrip::setFirmwareUpdateIndicator(PianoLights &lights, FirmwareUpdateProgress progress) {
     if (progress.stage == FirmwareUpdateStage::Idle) {
         updating = false;
+        updateStage = FirmwareUpdateStage::Idle;
         lights.invalidateFrame();
         return;
     }
@@ -47,32 +55,49 @@ void LedStrip::setFirmwareUpdateIndicator(PianoLights &lights, FirmwareUpdatePro
         frameKnown = false;
         updateCount = lights.settings().count;
         updateOrder = lights.settings().pixel_order;
-        updateLit = 0;
-        updateFront = 0;
+        updateLevel = 0;
+        updateTarget = 0;
+        updateShownLevel = 0;
+        updateShownColor = LightRgb{};
+        updateFrameAt = 0;
     }
-    const size_t lit = firmwareUpdateLitPixels(progress, updateCount);
-    const unsigned front = firmwareUpdateFrontLevel(progress, updateCount);
-    const LightRgb color = progress.stage == FirmwareUpdateStage::Complete ? LightRgb{0, 16, 6}
-                         : progress.stage == FirmwareUpdateStage::Verifying ? LightRgb{0, 6, 18}
-                         : LightRgb{14, 5, 0};
-    if (!ready() || (updateLit == lit && updateFront == front && updateColor == color) || !done) return;
+    updateStage = progress.stage;
+    const uint32_t level = firmwareUpdateLevel(progress, updateCount);
+    if (progress.stage == FirmwareUpdateStage::Writing) {
+        // Keep the highest reported position; refresh() eases the bar toward it.
+        if (level > updateTarget) updateTarget = level;
+    } else {
+        updateLevel = level;
+        updateTarget = level;
+    }
+}
 
+void LedStrip::refreshFirmwareUpdate(uint32_t now) {
+    if (!done) return;
+    if (updateFrameAt && now - updateFrameAt < firmwareUpdateFrameMs) return;
+    updateLevel = firmwareUpdateLevelAdvance(updateLevel, updateTarget);
+    const LightRgb color = updateStage == FirmwareUpdateStage::Complete ? LightRgb{0, 16, 6}
+                         : updateStage == FirmwareUpdateStage::Verifying ? LightRgb{0, 6, 18}
+                         : LightRgb{14, 5, 0};
+    if (updateLevel == updateShownLevel && color == updateShownColor) return;
+    const size_t lit = std::min<size_t>(updateLevel >> 8, updateCount);
+    const unsigned front = updateLevel & 0xFF;
     // Address physical pixels in strip order and clear any previously used tail.
     const size_t count = std::max(lastCount, updateCount);
     for (size_t i = 0; i < lit; ++i) writePixel(color, updateOrder, wire + i * 3);
     std::fill_n(wire + lit * 3, (count - lit) * 3, 0);
-    if (front) {
+    if (front && lit < count) {
         const auto scale = [front](uint8_t channel) {
             return static_cast<uint8_t>((channel * front + 127) / 255);
         };
         writePixel({scale(color.r), scale(color.g), scale(color.b)}, updateOrder, wire + lit * 3);
     }
+    updateFrameAt = now;
     if (!transmit(count * 3)) return;
     lastCount = count;
-    updateLit = lit;
-    updateFront = front;
-    updateColor = color;
-    }
+    updateShownLevel = updateLevel;
+    updateShownColor = color;
+}
 
 void LedStrip::setStatusPixel(PianoLights &lights, LightRgb color, bool on) {
     if (on == statusOn && color == statusColor) return;
@@ -84,7 +109,11 @@ void LedStrip::setStatusPixel(PianoLights &lights, LightRgb color, bool on) {
 }
 
 void LedStrip::refresh(PianoLights &lights, uint32_t now, bool testPattern) {
-    if (!ready() || updating) return;
+    if (!ready()) return;
+    if (updating) {
+        refreshFirmwareUpdate(now);
+        return;
+    }
     // Wait for the strip before rendering: the standby animations render
     // faster than the strip can be written, and every rendered frame also
     // advances their rounding phase. Skipping the render keeps the phase

@@ -15,23 +15,30 @@ struct FirmwareUpdateProgress {
 
 using FirmwareUpdateIndicator = const char *(*)(FirmwareUpdateProgress);
 
-constexpr size_t firmwareUpdateLitPixels(FirmwareUpdateProgress progress, size_t count) {
+// Strip position for a progress report, in 1/256 pixel units: pixels lit plus
+// the brightness fraction of the next one. Writing maps the bytes written onto
+// [1, count - 1] and leaves the last pixel for the final confirmation; the
+// blue verifying bar holds the same length and Complete fills the strip.
+constexpr uint32_t firmwareUpdateLevel(FirmwareUpdateProgress progress, size_t count) {
     if (progress.stage == FirmwareUpdateStage::Idle || !count) return 0;
-    if (progress.stage == FirmwareUpdateStage::Complete || count == 1) return count;
-    if (progress.stage == FirmwareUpdateStage::Verifying) return count - 1;
-    if (!progress.total) return 1;
-    const auto written = std::min(progress.written, progress.total);
-    const auto pixels = static_cast<size_t>(static_cast<uint64_t>(written) * count / progress.total);
-    return std::clamp(pixels, size_t{1}, count - 1);
+    if (progress.stage == FirmwareUpdateStage::Complete || count == 1) return static_cast<uint32_t>(count * 256);
+    const uint32_t verifying = static_cast<uint32_t>((count - 1) * 256);
+    if (progress.stage == FirmwareUpdateStage::Verifying) return verifying;
+    if (!progress.total) return 256;
+    if (progress.written >= progress.total) return verifying;
+    const uint64_t scaled = static_cast<uint64_t>(progress.written) * count * 256 / progress.total;
+    return static_cast<uint32_t>(std::clamp<uint64_t>(scaled, 256, verifying));
 }
 
-constexpr unsigned firmwareUpdateFrontLevel(FirmwareUpdateProgress progress, size_t count) {
-    if (progress.stage != FirmwareUpdateStage::Writing || count < 3 || !progress.total ||
-        progress.written >= progress.total) return 0;
-    const uint64_t scaled = static_cast<uint64_t>(progress.written) * count;
-    const auto fullPixels = scaled / progress.total;
-    if (fullPixels < 1 || fullPixels >= count - 1) return 0;
-    return static_cast<unsigned>((scaled % progress.total) * 255 / progress.total);
+// One display frame of easing toward the reported position. OTA reports arrive
+// in network-sized chunks, so drawing each report directly makes the bar jump
+// and its head pixel flicker; moving a third of the remaining gap every frame
+// keeps the bar gliding and the head pixel's brightness continuous.
+constexpr uint32_t firmwareUpdateLevelAdvance(uint32_t shown, uint32_t target) {
+    if (shown >= target) return target;
+    const uint32_t gap = target - shown;
+    const uint32_t step = (gap + 2) / 3;
+    return step >= gap ? target : shown + step;
 }
 
 size_t firmwareUpdateCapacity();
