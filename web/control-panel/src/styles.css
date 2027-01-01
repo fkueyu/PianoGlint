@@ -328,6 +328,7 @@ body .n-base-select-menu .n-base-select-option--selected .n-base-select-option__
   inset-block-start: 0;
   z-index: 3;
   padding-block: var(--pgl-heading-top) var(--pgl-space-3);
+  margin-bottom: var(--pgl-heading-top);
   border-bottom: 1px solid var(--pgl-divider);
   background: var(--pgl-bar-bg);
 }

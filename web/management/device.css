@@ -9,6 +9,11 @@
 .device-overview > .panel + .panel {
   margin-top: 0;
 }
+/* The overview is a grid wrapper, so .panel + .panel does not apply between
+   it and the onboard LED card below. */
+.device-overview + .panel {
+  margin-top: var(--pgl-section-gap);
+}
 
 .device-page .device-card > p {
   font-size: var(--pgl-text-sm);

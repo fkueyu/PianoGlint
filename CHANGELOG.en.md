@@ -9,6 +9,13 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
+## [0.5.2] - 2027-01-01
+
+### Fixed
+
+- Missing section gap between the Device page's two overview cards and the onboard LED card: `.device-overview` is a grid wrapper, so the shared `.panel + .panel` margin did not apply. Restored the 16px gap.
+- The Lighting page's sticky heading divider sat flush against the Performance card: `.lighting-toolbar` cleared its inner heading's bottom margin without restoring it. Restored the 24px gap used by the other pages while keeping "Test palette" sticky.
+
 ## [0.5.1] - 2027-01-01
 
 ### Removed
