@@ -9,6 +9,13 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
+## [0.5.3] - 2027-01-01
+
+### Fixed
+
+- The control panel's CSP hashed only the compiled main script and omitted the two early language and theme bootstraps in `index.html`, so the browser blocked them and the first paint could not honour the saved locale or dark theme. The build now hashes every inline script and verifies that the policy precedes them.
+- The Lighting page's sticky heading background now uses the page paper `--pgl-canvas` instead of `--pgl-bar-bg` (the white used by the bottom save bar), matching the headings on the other pages while remaining opaque over scrolling cards.
+
 ## [0.5.2] - 2027-01-01
 
 ### Fixed

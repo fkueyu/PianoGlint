@@ -330,7 +330,9 @@ body .n-base-select-menu .n-base-select-option--selected .n-base-select-option__
   padding-block: var(--pgl-heading-top) var(--pgl-space-3);
   margin-bottom: var(--pgl-heading-top);
   border-bottom: 1px solid var(--pgl-divider);
-  background: var(--pgl-bar-bg);
+  /* Same paper as the other page headings; opaque so scrolling cards stay
+     hidden beneath the sticky bar. The bottom save bar is the white one. */
+  background: var(--pgl-canvas);
 }
 .lighting-toolbar .page-heading { margin-bottom: 0; padding-bottom: 0; border-bottom: 0 }
 .lighting-card:focus-visible { outline: 2px solid var(--pgl-accent); outline-offset: 2px }
