@@ -5,7 +5,8 @@
 // The firmware directory is intentionally served over HTTP (nginx exception)
 // so the update path does not need a TLS session alongside BLE, USB host and
 // the web server. The SHA-256 protects against corrupt downloads; it is not a
-// substitute for a signed manifest, which is a future hardening step.
+// substitute for a signed manifest. See online_manifest.h and SECURITY.md for
+// the signed-manifest migration plan.
 #include "online_update.h"
 
 #include <Arduino.h>
@@ -19,6 +20,7 @@
 
 #include "firmware_update_image.h"
 #include "firmware_version.h"
+#include "online_manifest.h"
 
 namespace {
 
@@ -26,50 +28,6 @@ constexpr const char *firmwareHost = "ainx.ink";
 constexpr const char *manifestPath = "/pianoglint/firmware/manifest.json";
 constexpr const char *firmwarePathPrefix = "/pianoglint/firmware/";
 constexpr size_t maxManifestBytes = 4096;
-
-bool isHex64(const char *text) {
-    if (!text || strlen(text) != 64) return false;
-    for (size_t i = 0; i < 64; ++i) {
-        const char c = text[i];
-        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
-    }
-    return true;
-}
-
-bool validFile(const char *file) {
-    if (!file) return false;
-    const size_t length = strlen(file);
-    if (length < 5 || length >= sizeof(OnlineFirmwareInfo::file)) return false;
-    if (strstr(file, "..") || strchr(file, '/') || strchr(file, '\\')) return false;
-    return strcmp(file + length - 4, ".bin") == 0;
-}
-
-const char *parseManifest(const char *text, OnlineFirmwareInfo &info) {
-    cJSON *root = cJSON_Parse(text);
-    if (!root) return "官网固件信息格式错误";
-    const cJSON *schema = cJSON_GetObjectItemCaseSensitive(root, "schema");
-    const cJSON *version = cJSON_GetObjectItemCaseSensitive(root, "version");
-    const cJSON *app = cJSON_GetObjectItemCaseSensitive(root, "app");
-    const cJSON *file = cJSON_GetObjectItemCaseSensitive(app, "file");
-    const cJSON *size = cJSON_GetObjectItemCaseSensitive(app, "size");
-    const cJSON *sha256 = cJSON_GetObjectItemCaseSensitive(app, "sha256");
-    const char *error = nullptr;
-    if (!cJSON_IsNumber(schema) || schema->valueint != 1 ||
-        !cJSON_IsString(version) || strlen(version->valuestring) >= sizeof(info.version) ||
-        !cJSON_IsObject(app) || !cJSON_IsString(file) || !validFile(file->valuestring) ||
-        !cJSON_IsNumber(size) || size->valuedouble < firmwareImagePrefixSize ||
-        size->valuedouble > static_cast<double>(firmwareUpdateCapacity()) ||
-        !cJSON_IsString(sha256) || !isHex64(sha256->valuestring)) {
-        error = "官网固件信息不完整或版本不受支持";
-    } else {
-        snprintf(info.version, sizeof(info.version), "%s", version->valuestring);
-        snprintf(info.file, sizeof(info.file), "%s", file->valuestring);
-        snprintf(info.sha256, sizeof(info.sha256), "%s", sha256->valuestring);
-        info.size = static_cast<size_t>(size->valuedouble);
-    }
-    cJSON_Delete(root);
-    return error;
-}
 
 struct HttpBody {
     WiFiClient client;
@@ -176,8 +134,16 @@ int readDownload(void *context, uint8_t *bytes, size_t size) {
 const char *fetchOnlineFirmware(OnlineFirmwareInfo &info) {
     String payload;
     const char *error = getText(manifestPath, payload);
-    if (!error) error = parseManifest(payload.c_str(), info);
-    return error;
+    if (error) return error;
+    OnlineManifest manifest;
+    error = pgl_manifest::parse(payload.c_str(), manifest, firmwareUpdateCapacity(), firmwareImagePrefixSize);
+    if (error) return error;
+    // Authenticity is NOT yet verified; see online_manifest.h and SECURITY.md.
+    snprintf(info.version, sizeof(info.version), "%s", manifest.version);
+    snprintf(info.file, sizeof(info.file), "%s", manifest.file);
+    snprintf(info.sha256, sizeof(info.sha256), "%s", manifest.sha256);
+    info.size = manifest.size;
+    return nullptr;
 }
 
 const char *installOnlineFirmware(bool (*busy)(), FirmwareUpdateIndicator indicator,

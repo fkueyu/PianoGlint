@@ -38,7 +38,14 @@ small,.hint{font-size:var(--pgl-text-sm);line-height:1.5;color:var(--muted);over
 }
 .btn.primary{background-color:var(--pgl-primary);border-color:var(--pgl-primary);color:var(--pgl-on-action)}
 .btn.quiet{background:transparent;border-color:transparent;color:var(--muted)}
-.btn.danger{color:var(--danger);background:var(--pgl-danger-fill);border-color:var(--pgl-danger-border)}
+/* Danger stays neutral-surfaced with a cross mark; only the confirmation
+   dialog's final action gets a solid crimson fill. */
+.btn.danger{color:var(--danger);background:var(--pgl-button-bg);border-color:var(--danger)}
+.btn.danger::before{content:"";display:inline-block;width:9px;height:9px;flex:none;
+ background:linear-gradient(45deg,transparent 40%,currentColor 40%,currentColor 60%,transparent 60%),
+            linear-gradient(-45deg,transparent 40%,currentColor 40%,currentColor 60%,transparent 60%)}
+.btn.primary+.btn.danger,.btn.danger+.btn.primary{margin-inline-start:var(--pgl-space-3)}
+.confirm-dialog .btn.danger::before{display:none}
 .btn[aria-pressed=true]:not(:disabled){background:var(--pgl-accent-fill);border-color:var(--pgl-accent-outline);color:var(--accent)}
 .btn:disabled{opacity:1;background:var(--inset);border-color:var(--line);color:var(--pgl-disabled)}
 .actions{display:flex;gap:var(--pgl-action-gap);flex-wrap:wrap;align-items:center;margin-top:var(--pgl-action-gap)}
@@ -166,7 +173,7 @@ button,input,select{-webkit-tap-highlight-color:transparent;touch-action:manipul
 .btn:not(.primary):not(.danger):not(.quiet):hover:not(:disabled){background:var(--inset);border-color:var(--pgl-control-border-hover);color:var(--ink)}
 .btn.primary:hover:not(:disabled){background-color:var(--pgl-primary-hover);border-color:var(--pgl-primary-hover)}
 .btn.primary:active:not(:disabled){background-color:var(--pgl-primary-active);border-color:var(--pgl-primary-active)}
-.btn.danger:hover:not(:disabled){border-color:var(--pgl-danger)}
+.btn.danger:hover:not(:disabled){border-color:var(--danger);background:var(--pgl-danger-fill)}
 .btn.quiet:hover:not(:disabled){background:var(--inset);color:var(--ink)}
 .preset:hover:not(:disabled){border-color:var(--pgl-control-border-hover)}
 
@@ -193,11 +200,18 @@ details>summary{position:relative;list-style:none;min-height:var(--pgl-action-he
 details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:"";position:absolute;right:4px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-60%) rotate(-45deg)}
 details[open]>summary::after{transform:translateY(-40%) rotate(45deg)}
+/* Default performance mode: only list, transport and recording are open;
+   follow setup, note roll, loop tools and presets sit in one disclosure. */
+.practice-mode-drawer{margin-top:var(--pgl-space-4);padding:var(--pgl-space-3) var(--pgl-space-4);
+ border:1px solid var(--line);border-radius:var(--pgl-radius-md);background:var(--pgl-surface)}
+.practice-mode-drawer>summary{font-weight:600;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.practice-mode-drawer>summary::marker{color:var(--accent)}
+.practice-mode-drawer[open]>summary{padding-bottom:var(--pgl-space-3);margin-bottom:var(--pgl-space-3);border-bottom:1px solid var(--line)}
 .library-tools{padding:0;margin-top:var(--pgl-space-3)}
 .library-tools>summary{overflow-wrap:anywhere}
 .library-tools .library-summary{margin-left:.5em;color:var(--muted);font-size:var(--pgl-text-xs);font-weight:400;font-variant-numeric:tabular-nums}
-.practice-hand::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:.4em;background:var(--hand-left,#25aef2)}
-.practice-hand.right::before{background:var(--hand-right,#f5a623)}
+.practice-hand::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:.4em;background:var(--hand-left,var(--pgl-hand-left))}
+.practice-hand.right::before{background:var(--hand-right,var(--pgl-hand-right))}
 .library-tools .actions{margin-top:var(--pgl-action-gap)}
 .library-presets{border-top:1px solid var(--line);margin-top:var(--pgl-space-3);padding-top:var(--pgl-space-2)}
 .library-preset-save{margin-top:10px}

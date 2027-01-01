@@ -18,6 +18,11 @@ class Node{
  set value(v){this._value=String(v);}get value(){return this._value;}
  append(...items){this.children.push(...items);}appendChild(v){this.append(v);}replaceChildren(...items){this.children=items;}add(v){this.append(v);}
  setAttribute(k,v){this.attrs[k]=v;}getAttribute(k){return this.attrs[k];}removeAttribute(k){delete this.attrs[k];}addEventListener(k,f){this.listeners[k]=f;}
+ matches(selector){const m=selector.match(/^\[([\w-]+)\]$/);if(m){const key=m[1].startsWith('data-')?m[1].slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase()):m[1];return this.attrs[m[1]]!==undefined||this.dataset[key]!==undefined;}
+  if(selector.startsWith('.'))return this.className.split(' ').includes(selector.slice(1));return this.tag===selector;}
+ descendants(){const out=[];const walk=node=>{for(const child of node.children){out.push(child);walk(child);}};walk(this);return out;}
+ querySelectorAll(selector){return this.descendants().filter(node=>node.matches(selector));}
+ querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
  getBoundingClientRect(){return {left:20,width:250};}
  getContext(){return {clearRect(){},fillRect(){},fillText(){}};}
  checkValidity(){if(this.type!=='number')return !this.required||this.value!=='';const n=Number(this.value);return this.value!==''&&Number.isInteger(n)&&(!this.min||n>=Number(this.min))&&(!this.max||n<=Number(this.max));}
@@ -41,10 +46,46 @@ const styleText = html.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1];
 assert(styleText.includes('background-repeat:no-repeat;background-position:right 10px center;background-size:12px 12px'));
 assert(!/select(:disabled|:focus)[^{]*\{[^}]*\bbackground:/.test(styleText), 'select state rule resets background shorthand');
 assert(styleText.includes('background-color:var(--inset)') && styleText.includes('background-color:var(--pgl-input-bg-focus)'));
+// Canvas page palettes must come from shared CSS tokens rather than a second
+// hardcoded table in library.js.
+const chartTokens=['--pgl-chart-lane','--pgl-chart-sharp-lane','--pgl-chart-sharp-key',
+ '--pgl-chart-light-key','--pgl-chart-guide','--pgl-chart-note','--pgl-chart-played',
+ '--pgl-chart-dim','--pgl-chart-grid','--pgl-chart-shade','--pgl-hand-left','--pgl-hand-right'];
+for(const name of chartTokens)assert(styleText.includes(name+':'),'missing chart token '+name);
+assert(styleText.includes(':root[data-theme="dark"]'));
+// Dark walkthrough baseline: every visual token has a night value, and the
+// danger crimson stays distinct from the primary CTA in both themes.
+const themeCss=fs.readFileSync(join(__dirname,'../../web/shared/theme.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+const tokenBlock=selector=>{const start=themeCss.indexOf(selector);assert(start>=0,'missing '+selector);
+ const open=themeCss.indexOf('{',start),close=themeCss.indexOf('}',open);
+ return Object.fromEntries([...themeCss.slice(open+1,close).matchAll(/--pgl-([a-z0-9-]+)\s*:\s*([^;]+);/g)].map(m=>[m[1],m[2].trim()]));};
+const lightTokens=tokenBlock(':root'),darkTokens={...lightTokens,...tokenBlock(':root[data-theme="dark"]')};
+for(const [name,value] of Object.entries(lightTokens)){
+ if(/^(text-|leading-|space-|radius-|control-height|action-height|heading-top|hint-gap|action-gap|section-gap|brand-|sidebar-width|page-|font-)/.test(name))continue;
+ assert(darkTokens[name],'dark --pgl-'+name);
+}
+assert.notEqual(darkTokens['danger'],darkTokens['primary'],'dark danger must not reuse the CTA colour');
+assert.notEqual(darkTokens['chart-lane'],lightTokens['chart-lane']);
+assert.equal(lightTokens['text-base'],'16px');assert.equal(lightTokens['leading-base'],'1.7');
+const librarySource=fs.readFileSync(join(__dirname,'../../web/management/library.js'),'utf8');
+assert(librarySource.includes('getPropertyValue(name)') && librarySource.includes('color(\'--pgl-chart-lane\')'));
+assert(!/#[0-9a-fA-F]{6}/.test(librarySource),'library.js must not hardcode chart colours');
+// Both front ends use the same styled leave-confirmation dialog pattern.
+const appSource=fs.readFileSync(join(__dirname,'../../web/control-panel/src/App.vue'),'utf8');
+assert(!appSource.includes('window.confirm'),'control panel must not use native confirm()');
+assert(appSource.includes('<NModal') && appSource.includes(':negative-text'));
+// Destructive actions stay outline + cross mark; only the confirmation dialog
+// uses a solid danger fill, in a deep crimson distinct from the CTA vermilion.
+assert(styleText.includes('.btn.danger::before') && styleText.includes('linear-gradient(45deg'));
+assert(styleText.includes('.confirm-dialog .btn.danger:not(:disabled){background:var(--danger)'));
+assert(styleText.includes('--pgl-danger: #9e1b32') || /--pgl-danger:\s*#9e1b32/.test(styleText));
 assert(!html.includes('id="lights"') && !html.includes('id="mapping"'),'inline editors must be gone');
 assert.equal(ids['nav-lights'].attrs.href,'/lighting');
 assert.equal(ids['nav-mapping'].attrs.href,'/calibration');
 document.body={dataset:{transport:'usb'}};
+const cssVars={};for(const match of styleText.matchAll(/(--pgl-[a-z-]+)\s*:\s*([^;}]+)/g))cssVars[match[1]]=match[2].trim();
+document.documentElement={dataset:{theme:'light'},style:{setProperty(k,v){cssVars[k]=v;}},
+ getComputedStyle(){return {getPropertyValue:name=>cssVars[name]||''};}};
 const defaults={count:176,brightness:32,start:2,reverse:false,color_a:[0,0,255],color_b:[255,96,0],color_wrong:[255,0,0],background:[255,255,255],density:144,note_min:21,note_max:108,offsets:[[55,1],[92,2]],note_map:{},velocity:false,fade_ms:0,adjacent:0,adjacent_level:25,freeplay:false,light_mode:'custom',mode_ms:1000,pulse_radius:10,color_mode:'single',palette_low:[0,128,255],palette_high:[255,32,128],scale_key:0,background_level:25,background_enabled:false,presets:[{name:'夜间',appearance:{}},{name:'三段',appearance:{}}],standby_mode:'disabled',standby_seconds:300,zone_limits:[59,83],zone_colors:[[0,128,255],[0,255,128],[255,96,32]]};
 defaults.pixel_order='GRB';
 defaults.hand_left_color=[37,174,242];defaults.hand_right_color=[245,166,35];defaults.pulse_flicker=0;
@@ -347,7 +388,7 @@ function promptsOnLeave(){
  vm.runInContext("notice('测试完成')",context);
  const noticeId=vm.runInContext('noticeTimer',context);
  const expiration=timers.get(noticeId);
- assert.equal(expiration?.ms,4000,'clean feedback should expire');
+ assert.equal(expiration?.ms,3000,'clean feedback should expire');
  timers.delete(noticeId);expiration.f();
  dashboardFailure=false;await vm.runInContext('status()',context);
  {
@@ -719,5 +760,56 @@ function promptsOnLeave(){
  await ids.ledTest.onclick();
  assert.deepEqual(calls.at(-1).value,{test:true});
  assert.match(ids.message.textContent,/已开始试亮/);
+ // First-run checklist derives every step from the device snapshot. The
+ // harness builds nodes by ID, so attach the production checklist rows.
+ const steps=[...html.matchAll(/<li data-step="(\w+)"([^>]*)>/g)].map(([,step,attrs])=>{
+  const li=new Node('li');li.dataset.step=step;
+  if(/\bdata-optional="true"/.test(attrs))li.dataset.optional='true';
+  const mark=new Node('span');mark.className='startup-mark';
+  const badge=new Node('span');badge.className='startup-badge';
+  li.append(mark,badge);ids.startupSteps.appendChild(li);return li;
+ });
+ ids.startupGuide.appendChild(ids.startupSteps);
+ assert.equal(steps.length,4);
+ vm.runInContext("config.note_map={};lastState={...lastState,piano_ready:false,led_ready:false,settings_source:'defaults'};backendDirty=false;renderStartupGuide()",context);
+ assert.equal(steps[0].dataset.state,'todo');
+ assert.equal(steps[0].getAttribute('aria-current'),'step');
+ assert.equal(steps[2].dataset.state,'optional');
+ assert.match(ids.startupSummary.textContent,/0\s*\/\s*3/);
+ vm.runInContext("config.note_map={60:10};lastState={...lastState,piano_ready:true,led_ready:true,settings_source:'saved'};backendDirty=false;renderStartupGuide()",context);
+ assert.equal(steps[0].dataset.state,'done');
+ assert.equal(steps[2].dataset.state,'done');
+ assert.equal(steps[3].dataset.state,'done');
+ assert.equal(ids.startupGuide.hidden,false);
+ assert(!/待完成/.test(steps.map(row=>row.querySelector('.startup-badge').textContent).join('')));
+ // Performance mode keeps follow setup, charts and loop tools behind one
+ // collapsed disclosure; the English page translates its title too.
+ assert(html.includes('id="practiceDetails"'));
+ assert(!/<details[^>]*id="practiceDetails"[^>]*\bopen\b/.test(html));
+ assert(enHtml.includes('Practice settings and note preview'));
+ // Disabled reasons are one condition -> message catalogue, shared by tooltips,
+ // accessible descriptions and the visible guidance line.
+ const reasonKeys=vm.runInContext('Object.keys(DISABLED_REASONS).sort().join(",")',context);
+ assert.equal(reasonKeys,'busy,cannotMark,cannotPoint,noLeds,noPiano,noSong,offline,playing');
+ vm.runInContext("setDisabled('libraryChoose',true,'busy')",context);
+ assert.equal(ids.libraryChoose.disabled,true);
+ assert.equal(ids.libraryChoose.dataset.disabledReason,'设备正在处理中，请稍候。');
+ assert.equal(ids.libraryChoose.getAttribute('title'),'设备正在处理中，请稍候。');
+ assert.equal(ids.libraryChoose.getAttribute('aria-description'),'设备正在处理中，请稍候。');
+ vm.runInContext("setDisabled('libraryChoose',false,'busy')",context);
+ assert.equal(ids.libraryChoose.disabled,false);
+ assert.equal(ids.libraryChoose.dataset.disabledReason,undefined);
+ assert.equal(ids.libraryChoose.getAttribute('aria-description'),undefined);
+ // Canvas charts get a text summary and time-labelled point controls.
+ vm.runInContext("document.getElementById('practice').hidden=false;libraryItems=[{id:'1',name:'练习曲',practice:{}}];librarySelection='1';document.getElementById('librarySelect').value='1';libraryRoll={id:'1',data:{duration:1262,notes:[[60,0,500],[67,820,400]],measures:null}};renderLibraryRoll(selectedSong(),false)",context);
+ assert.equal(ids.libraryRollSummary.hidden,false);
+ assert.match(ids.libraryRollSummary.textContent,/音符图：时长 0:01\.262，2 个音符，音域 C4–G4/);
+ assert.match(ids.libraryRollNotes.getAttribute('aria-description'),/2 个音符/);
+ assert.match(ids.libraryRollSetA.getAttribute('aria-label'),/设为 A 点/);
+ assert.equal(vm.runInContext("translateString('音符图：时长 0:01.262，2 个音符，音域 C4–G4')",context),'Note chart: duration 0:01.262, 2 notes, range C4–G4');
+ vm.runInContext("setLanguage('zh')",context);
+ // The primary disabled control carries the canonical reason from the map.
+ vm.runInContext("lastState={...lastState,piano_ready:false};renderLibrary()",context);
+ assert.equal(ids.libraryPlay.dataset.disabledReason,'连接 USB 钢琴后即可播放或跟弹。');
  console.log('Web interaction checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -90,6 +90,8 @@
 <p class="hint panel-note" id="libraryRhythmResults" hidden></p>
 <progress class="timeline" id="libraryProgress" aria-label="曲目进度" hidden></progress>
 </div>
+<details class="practice-mode-drawer" id="practiceDetails">
+<summary>练习设置与音符预览 <span class="library-summary">跟弹方式、A/B 循环与音符图</span></summary>
 <section class="library-follow-setup" aria-labelledby="libraryFollowTitle">
 <h3 id="libraryFollowTitle">跟弹设置</h3>
 <div class="fields">
@@ -141,6 +143,7 @@
     </div>
   </div>
   <p class="hint panel-note" id="libraryRollStatus" role="status"></p>
+  <p class="hint panel-note" id="libraryRollSummary" role="status" hidden></p>
   <button class="btn quiet" id="libraryRollRetry" type="button" hidden>重试预览</button>
   <div id="libraryRollPlot" hidden>
     <p class="hint panel-note" id="libraryRollPitches"></p>
@@ -238,6 +241,7 @@
 <button class="btn danger" id="libraryDelete" disabled>删除曲目</button>
 </div>
 <form class="library-rename" id="libraryRename" hidden><div class="field"><label for="libraryName">新名称</label><input id="libraryName" type="text" maxlength="60" required autocomplete="off"></div><div class="actions"><button class="btn primary" id="libraryRenameSave" type="submit">保存名称</button><button class="btn quiet" id="libraryRenameCancel" type="button">取消</button></div></form></details>
+</details>
 </div>
 <div class="panel" id="recorder">
 <div class="panelhead"><div><h2 id="recorderTitle" tabindex="-1">演奏录音</h2><p class="hint" data-info-hint>记录钢琴按键、延音踏板和 App 试听（MIDI），结束时可保存到曲库。每段最多 5 分钟，密集演奏可能提前录满。</p></div></div>

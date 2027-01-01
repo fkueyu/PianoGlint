@@ -13,6 +13,7 @@
 #include <memory>
 #include "storage_paths.h"
 #include "web_config.h"
+#include "web_guards.h"
 #include "web_server.h"
 
 using namespace pianoglint;
@@ -40,31 +41,12 @@ inline bool elapsed(uint32_t now, uint32_t since, uint32_t duration) {
 }
 
 // Upload helpers shared by the library and firmware handlers.
-inline int hexDigit(char c) {
-  if (c >= '0' && c <= '9') return c - '0';
-  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-  return -1;
-}
-
+// The decoding and validation rules live in web_guards.h so host tests can
+// exercise them without ESP-IDF headers.
 inline bool uploadName(httpd_req_t *request, char (&name)[97]) {
   char encoded[320]{};
   if (httpd_req_get_hdr_value_str(request, "X-PGL-Name", encoded, sizeof(encoded)) != ESP_OK) return false;
-  size_t pos = 0;
-  for (size_t i = 0; encoded[i]; ++i) {
-    unsigned char c = encoded[i];
-    if (c == '%') {
-      if (!encoded[i + 1] || !encoded[i + 2]) return false;
-      const int high = hexDigit(encoded[i + 1]), low = hexDigit(encoded[i + 2]);
-      if (high < 0 || low < 0) return false;
-      c = (high << 4) | low;
-      i += 2;
-    }
-    if (c < 32 || c == 127 || c == '/' || c == '\\' || pos + 1 >= sizeof(name)) return false;
-    name[pos++] = c;
-  }
-  name[pos] = 0;
-  return pos > 0;
+  return pgl_guards::decodeUploadName(encoded, name);
 }
 
 struct UploadRequest {

@@ -1138,7 +1138,42 @@ const UI_STRINGS = {
   "App 已连接显示方式": "App connected display",
   "固件更新 → 保存设置 → 录音中 → 播放中 → 启动 → 网络连不上 → 配网热点 → 正在联网 → 钢琴就绪 → App 已连接 → 网络已连接。多个状态同时成立时取优先级最高的；显示方式设为「关闭」的状态会被跳过，继续看下一个。": "Firmware update → settings save → recording → playing → boot → network failing → setup hotspot → connecting → piano ready → app connected → network connected. When several states hold at once the highest one wins; a state whose display mode is off is skipped and the next one is used.",
   "灯带显示拍点": "Show beats on the strip",
-  "选择「节奏跟弹」后，可设置预备拍、节拍声和灯带拍点。": "Choose “Rhythm follow” to set the count-in, metronome clicks and strip beats."
+  "选择「节奏跟弹」后，可设置预备拍、节拍声和灯带拍点。": "Choose “Rhythm follow” to set the count-in, metronome clicks and strip beats.",
+  "首次设置清单": "First-time setup checklist",
+  "按顺序确认后再开始练琴；已完成的项目会自动打勾。": "Confirm these steps before playing; completed items are checked automatically.",
+  "连接钢琴与灯带": "Connect the piano and LED strip",
+  "在「连接」页确认 USB 钢琴与灯带驱动就绪。": "Check that the USB piano and LED driver are ready on the Connections page.",
+  "前往连接": "Go to Connections",
+  "设置灯珠数量与方向": "Set LED count and direction",
+  "按实际灯带填写数量、起始灯珠与方向，并保存设置。": "Enter your strip's count, start LED and direction, then save the settings.",
+  "前往灯位校准": "Go to LED calibration",
+  "核对灯位与全键预览": "Check LED positions with full-key preview",
+  "用全键预览核对灯珠是否对准琴键；有偏差时逐键修正。": "Use full-key preview to check alignment; adjust individual keys if needed.",
+  "核对灯位": "Check positions",
+  "保存并试亮": "Save and test lights",
+  "在「灯光设置」试亮配色并保存，即可弹琴看灯。": "Preview a palette on Lighting settings and save it, then play.",
+  "前往灯光设置": "Go to Lighting settings",
+  "已完成": "Done",
+  "按需": "Optional",
+  "待完成": "To do",
+  "已完成 ": "Completed ",
+  " / 3 项必做": " / 3 required steps",
+  "校准步骤": "Calibration steps",
+  "整体参数": "Strip parameters",
+  "逐键修正（按需）": "Per-key fixes (optional)",
+  "应用并保存": "Apply and save",
+  "离开当前页面？": "Leave this page?",
+  "离开此页": "Leave page",
+  "在线清单经 HTTP 获取并按 SHA-256 校验完整性，目前尚无签名；请只在可信网络使用在线更新，或改用本地上传。": "The online manifest is fetched over HTTP and checked with SHA-256; it is not signed yet. Use online updates only on a trusted network, or upload a local image.",
+  "练习设置与音符预览": "Practice settings and note preview",
+  "跟弹方式、A/B 循环与音符图": "Follow mode, A/B loop, and note roll",
+  "设备离线，请等待重连。": "Device offline; wait for reconnection.",
+  "设备正在处理中，请稍候。": "The device is busy; please wait.",
+  "请先停止当前播放。": "Stop the current playback first.",
+  "请先选择一首曲目。": "Select a song first.",
+  "灯带就绪后可跟弹。": "Follow mode is available once the LED strip is ready.",
+  "播放本曲并开启片段循环后，才能用当前进度设点。": "Play this song with A/B loop enabled to set a point from the current position.",
+  "请把选点移动到曲目有效位置后再设点。": "Move the position marker inside the valid song range before setting a point."
 }
 
 const UI_PATTERNS = [
@@ -1200,6 +1235,7 @@ const UI_PATTERNS = [
   [/^(\d+) 秒$/, '$1 s'],
   [/^(\d+) 包$/, '$1 packets'],
   [/^约 (\d+) 秒$/, 'About $1 s'],
+  [/^音符图：时长 (.+)，(\d+) 个音符，音域 (.+)$/, 'Note chart: duration $1, $2 notes, range $3'],
 ]
 
 export function browserLanguage() {

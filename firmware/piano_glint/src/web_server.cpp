@@ -74,38 +74,24 @@ bool localHost(httpd_req_t *request, char (&host)[24]) {
   }
   char address[INET_ADDRSTRLEN]{};
   if (!inet_ntop(AF_INET, &ipv4, address, sizeof(address))) return false;
-  char withPort[24];
-  snprintf(withPort, sizeof(withPort), "%s:80", address);
-  return strcmp(host, address) == 0 || strcmp(host, withPort) == 0;
+  return pgl_guards::localHostName(host, mdnsHost, address);
 }
 
 bool allowedMutation(httpd_req_t *request, const char *host) {
   char supplied[sizeof(token)]{};
   if (httpd_req_get_hdr_value_str(request, "X-PGL-Token", supplied, sizeof(supplied)) != ESP_OK) return false;
-  unsigned difference = 0;
-  for (size_t i = 0; i < sizeof(token); ++i) difference |= supplied[i] ^ token[i];
-  if (difference) return false;
+  if (!pgl_guards::tokenMatches(supplied, token, sizeof(token))) return false;
   char origin[40]{};
   esp_err_t result = httpd_req_get_hdr_value_str(request, "Origin", origin, sizeof(origin));
   if (result == ESP_ERR_NOT_FOUND) return true;
   if (result != ESP_OK) return false;
-  char expected[40];
-  snprintf(expected, sizeof(expected), "http://%s", host);
-  if (strcmp(origin, expected) == 0) return true;
-  if (char *port = strrchr(expected + strlen("http://"), ':')) {
-    *port = '\0';
-    return strcmp(origin, expected) == 0;
-  }
-  return false;
+  return pgl_guards::originMatchesHost(origin, host);
 }
 
 bool jsonContentType(httpd_req_t *request) {
   char type[64];
   if (httpd_req_get_hdr_value_str(request, "Content-Type", type, sizeof(type)) != ESP_OK) return false;
-  if (char *parameters = strchr(type, ';')) *parameters = '\0';
-  size_t length = strlen(type);
-  while (length && (type[length - 1] == ' ' || type[length - 1] == '\t')) type[--length] = '\0';
-  return strcasecmp(type, "application/json") == 0;
+  return pgl_guards::jsonContentType(type);
 }
 
 namespace {

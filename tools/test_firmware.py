@@ -35,7 +35,7 @@ def main():
                 sources.append(FIRMWARE / "src/smf.cpp")
 
             includes: list[str] = []
-            if suite.stem == "web_config_test":
+            if suite.stem in {"web_config_test", "online_manifest_test"}:
                 # The contract validator needs cJSON; vendored under tests/ for the host.
                 sources.extend([FIRMWARE / "src/web_config.cpp", TESTS / "third_party/cjson/cJSON.cpp"])
                 includes = ["-I", str(TESTS / "third_party/cjson")]

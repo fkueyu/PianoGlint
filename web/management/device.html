@@ -1,4 +1,37 @@
 <section id="device" class="device-page" aria-labelledby="nav-device" hidden>
+  <section class="panel device-card startup-card" id="startupGuide" aria-labelledby="startup-title" hidden>
+    <header class="panelhead">
+      <h2 id="startup-title">首次设置清单</h2>
+      <span class="startup-summary" id="startupSummary" role="status"></span>
+    </header>
+    <p class="hint">按顺序确认后再开始练琴；已完成的项目会自动打勾。</p>
+    <ol class="startup-steps" id="startupSteps">
+      <li data-step="connect">
+        <span class="startup-mark" aria-hidden="true"></span>
+        <div class="startup-body"><strong>连接钢琴与灯带</strong><p class="hint">在「连接」页确认 USB 钢琴与灯带驱动就绪。</p></div>
+        <span class="startup-badge"></span>
+        <a href="#connections">前往连接</a>
+      </li>
+      <li data-step="strip">
+        <span class="startup-mark" aria-hidden="true"></span>
+        <div class="startup-body"><strong>设置灯珠数量与方向</strong><p class="hint">按实际灯带填写数量、起始灯珠与方向，并保存设置。</p></div>
+        <span class="startup-badge"></span>
+        <a href="/calibration">前往灯位校准</a>
+      </li>
+      <li data-step="keys" data-optional="true">
+        <span class="startup-mark" aria-hidden="true"></span>
+        <div class="startup-body"><strong>核对灯位与全键预览</strong><p class="hint">用全键预览核对灯珠是否对准琴键；有偏差时逐键修正。</p></div>
+        <span class="startup-badge"></span>
+        <a href="/calibration">核对灯位</a>
+      </li>
+      <li data-step="save">
+        <span class="startup-mark" aria-hidden="true"></span>
+        <div class="startup-body"><strong>保存并试亮</strong><p class="hint">在「灯光设置」试亮配色并保存，即可弹琴看灯。</p></div>
+        <span class="startup-badge"></span>
+        <a href="/lighting">前往灯光设置</a>
+      </li>
+    </ol>
+  </section>
   <div class="device-overview">
     <section class="panel device-card" aria-labelledby="device-status-title">
       <header class="panelhead">
@@ -175,6 +208,7 @@
         <button class="btn primary" id="firmwareOnlineInstall" type="button" hidden>更新到 <span id="firmwareLatest"></span></button>
       </div>
       <p class="hint">需要设备已连接可上网的 Wi-Fi。在线更新只安装官网清单中的 PianoGlint 应用固件；本地上传仍可用于离线恢复。</p>
+      <p class="hint">在线清单经 HTTP 获取并按 SHA-256 校验完整性，目前尚无签名；请只在可信网络使用在线更新，或改用本地上传。</p>
     </div>
     <hr class="firmware-divider">
     <h3 class="firmware-subhead">本地安装</h3>

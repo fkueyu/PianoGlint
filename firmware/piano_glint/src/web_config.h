@@ -7,6 +7,7 @@
 #include <cstring>
 #include <memory>
 #include "light_config.h"
+#include "settings_contract.h"
 
 namespace pianoglint {
 
@@ -45,35 +46,7 @@ constexpr const char *memoryError = "可用内存不足，请重试";
 
     Json defaults();
 
-constexpr const char *appearanceKeys[] = {
-  "brightness", "color_a", "color_b", "color_wrong", "hand_left_color", "hand_right_color",
-  "background", "background_level", "background_enabled", "velocity", "fade_ms", "adjacent", "adjacent_level",
-  "light_mode", "mode_ms", "pulse_radius", "pulse_flicker", "color_mode", "palette_low", "palette_high", "velocity_curve", "gradient_stops",
-  "scale_key", "zone_limits", "zone_colors", "adjacent_palette", "rainbow_flow",
-  "rainbow_palette", "rainbow_scale", "rainbow_offset", "note_density_palette"
-};
-constexpr const char *optionalKeys[] = {
-  "note_map", "velocity", "fade_ms", "adjacent", "adjacent_level", "freeplay",
-  "hand_left_color", "hand_right_color", "light_mode", "mode_ms", "pulse_radius", "pulse_flicker",
-  "color_mode", "palette_low", "palette_high",
-  "velocity_curve",
-  "gradient_stops", "scale_key", "background_level", "background_enabled", "presets", "standby_mode", "standby_seconds",
-  "standby_speed", "standby_brightness", "standby_palette", "zone_limits", "zone_colors", "follow", "pixel_order",
-  "adjacent_palette", "rainbow_flow", "rainbow_palette", "rainbow_scale", "rainbow_offset",
-  "note_density_palette"
-};
-constexpr const char *structuralKeys[] = {
-  "count", "start", "reverse", "density", "note_min", "note_max", "offsets", "note_map"
-};
-constexpr const char *lightModes[] = {"custom", "normal", "fading", "velocity", "pedal", "pulse", "disabled"};
-constexpr const char *colorModes[] = {"single", "gradient", "rainbow", "velocity_rainbow", "scale", "zones", "note_density"};
-constexpr const char *standbyModes[] = {
-  "disabled", "off", "breathe", "scan", "dual_scan", "aurora",
-  "wave", "lava_lamp", "color_ripple", "stardust", "fireworks", "rainbow_cycle"
-};
-constexpr const char *pixelOrders[] = {"RGB", "RBG", "GRB", "GBR", "BRG", "BGR"};
-constexpr const char *rainbowPalettes[] = {"spectrum", "warm", "cool", "pastel", "neon", "forest", "sunset", "ice"};
-
+// Enum/default tables come from settings_contract.h (generated from schema).
 
 struct Bound {
   const char *key;

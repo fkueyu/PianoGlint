@@ -309,3 +309,25 @@ $('wifiOff').onclick=async()=>{
   notice(t('配置服务已关闭，蓝牙练琴继续。重启设备可重新访问。'));
  });
 };
+
+// First-run checklist derived from the device snapshot: no extra API or
+// persisted flag, so the list stays accurate after backup restore or reset.
+function renderStartupGuide(){
+ const guide=$('startupGuide');
+ if(!guide||!config)return;
+ const ready=Boolean(lastState?.piano_ready&&lastState?.led_ready);
+ const saved=Boolean(lastState?.settings_source&&lastState.settings_source!=='defaults');
+ const states={connect:ready,strip:saved,keys:Object.keys(config.note_map||{}).length>0,save:saved&&!backendDirty};
+ let firstTodo='';
+ for(const item of guide.querySelectorAll('[data-step]')){
+  const key=item.dataset.step,done=Boolean(states[key]),optional=item.dataset.optional==='true';
+  item.dataset.state=done?'done':optional?'optional':'todo';
+  item.querySelector('.startup-mark').textContent=done?'✓':optional?'·':'○';
+  const source=done?'已完成':optional?'按需':'待完成',badge=item.querySelector('.startup-badge');
+  badge.dataset.i18nText=source;badge.textContent=t(source);
+  if(!done&&!optional&&!firstTodo)firstTodo=key;
+  if(firstTodo===key)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
+ }
+ setText('startupSummary',t('已完成 ')+['connect','strip','save'].filter(key=>states[key]).length+t(' / 3 项必做'));
+ guide.hidden=false;
+}

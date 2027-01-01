@@ -9,6 +9,24 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
+## [0.5.0] - 2027-01-01
+
+### Added
+
+- Added minimal CI (`.github/workflows/checks.yml`) running host firmware and management page tests, settings/scene/route/budget/asset contracts, and control panel lint, typecheck, tests, and build on pushes and pull requests.
+- Added a snapshot-derived four-step first-run checklist on the Device page and a persistent four-step progress bar with jump-to-step links on the Calibration page.
+- Generate the firmware's `settings_contract.h` from `schemas/light-settings.json` via `tools/gen_settings_contract.py --check/--write`, so default settings and enum arrays are no longer hand-maintained in two places.
+- The library now opens in a Performance mode with practice settings and the note preview in a collapsible drawer; centralised `DISABLED_REASONS` gives eight disabled conditions a shared bilingual reason (tooltip, `aria-description`, status line), and the note chart has a screen-reader summary plus time-labelled A/B point buttons.
+- Added route contract checking (`tools/check_routes.py`) and embedded-page/partition size budgets (`tools/check_budget.py`), and extracted HTTP guards, MIDI bridge batching, and online manifest parsing into host-tested pure modules.
+- Documented the canonical Ed25519 signed online-update manifest format and migration plan (`SECURITY.md`); signature verification is not enabled yet, and the device notice states the current HTTP + SHA-256 trust boundary.
+
+### Changed
+
+- Chart and hand colours now read `--pgl-chart-*` / `--pgl-hand-*` tokens from `web/shared/theme.css` in both themes, removing hardcoded colours from `library.js`.
+- Destructive actions use a deep crimson outline with an ✕ mark, visually separated from the solid vermilion primary button; solid red is reserved for the final action inside confirmation dialogs.
+- Naive theme overrides now read the shared body type tokens, unifying both front ends at 16 px / 1.7 body and 14 px controls, with expanded dark-mode token coverage and an automated contrast baseline.
+- Both front ends share a styled leave confirmation dialog and 3 s transient feedback; Chinese and English interface-design and architecture documents were updated accordingly.
+
 ## [0.4.1] - 2027-01-01
 
 ### Fixed

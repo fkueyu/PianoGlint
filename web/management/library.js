@@ -348,28 +348,38 @@ function fillLibraryParts(data){
  for(const hand of hands)hand.value='';
  $('libraryBacking').checked=false;
 }
-function chartIsDark(){return document.documentElement?.dataset.theme==='dark';}
-const chartColors={
- // F-pattern chart: cool paper lanes, ink keys, steel-blue notes, pine played marks.
- light:{lane:'#f1f3f5',sharpLane:'#e6eaf0',sharpKey:'#1a1a2e',lightKey:'#ffffff',
-  guide:'#9aa7b8',note:'#457b9d',played:'#1f7a70',dim:'#8a93a3',grid:'#d5dbe5',shade:'#e8edf3'},
- dark:{lane:'#1b1d2d',sharpLane:'#242739',sharpKey:'#0b0c15',lightKey:'#cfd5e2',
-  guide:'#63708a',note:'#7fb3d3',played:'#4fc3b4',dim:'#6c7890',grid:'#333950',shade:'#262a3d'},
-};
+// Canvas colours come from the shared theme tokens so light/dark palette edits
+// happen in one place (web/shared/theme.css). Refresh the cache on theme change.
+let chartPalette=null;
+function readChartColors(){
+ const style=document.documentElement?.getComputedStyle?.(document.documentElement);
+ const color=name=>style?.getPropertyValue(name).trim()||'';
+ chartPalette={
+  lane:color('--pgl-chart-lane'),sharpLane:color('--pgl-chart-sharp-lane'),
+  sharpKey:color('--pgl-chart-sharp-key'),lightKey:color('--pgl-chart-light-key'),
+  guide:color('--pgl-chart-guide'),note:color('--pgl-chart-note'),
+  played:color('--pgl-chart-played'),dim:color('--pgl-chart-dim'),
+  grid:color('--pgl-chart-grid'),shade:color('--pgl-chart-shade'),
+  handLeft:color('--pgl-hand-left'),handRight:color('--pgl-hand-right'),
+ };
+ applyHandColors();
+}
 window.addEventListener('pianoglint-theme',()=>{
+ readChartColors();
  const data=libraryRoll?.data;
  if(data?.notes.length)drawLibraryRoll(data);
  syncLibraryWaterfall();
 });
+readChartColors();
 function handColorValue(key,fallback){
  const value=config?.[key];
  return Array.isArray(value)&&value.length===3?'rgb('+value.join(',')+')':fallback;
 }
 function applyHandColors(){
  const style=document.documentElement?.style;
- if(!style?.setProperty)return;
- style.setProperty('--hand-left',handColorValue('hand_left_color','#25aef2'));
- style.setProperty('--hand-right',handColorValue('hand_right_color','#f5a623'));
+ if(!style?.setProperty||!chartPalette)return;
+ style.setProperty('--hand-left',handColorValue('hand_left_color',chartPalette.handLeft));
+ style.setProperty('--hand-right',handColorValue('hand_right_color',chartPalette.handRight));
 }
 function drawLibraryWaterfall(now){
  waterfallFrame=0;
@@ -386,8 +396,8 @@ function drawLibraryWaterfall(now){
  const context=canvas.getContext('2d');
  if(!context)return;
  const {width,height}=canvas,line=height-24,rangeMs=4000;
- const colors=chartColors[chartIsDark()?'dark':'light'];
- const handLeft=handColorValue('hand_left_color','#25aef2'),handRight=handColorValue('hand_right_color','#f5a623');
+ const colors=chartPalette;
+ const handLeft=handColorValue('hand_left_color',colors.handLeft),handRight=handColorValue('hand_right_color',colors.handRight);
  const low=Math.max(0,Math.min(data.low,116)),high=Math.min(127,Math.max(data.high,low+11));
  const lane=width/(high-low+1),scale=line/rangeMs;
  context.clearRect(0,0,width,height);
@@ -445,14 +455,17 @@ $('libraryWaterfallToggle').onclick=()=>{
 function libraryPitchName(pitch){
  return ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][pitch%12]+(Math.floor(pitch/12)-1);
 }
+function libraryPitchRange(notes){
+ const pitches=notes.map(([pitch])=>pitch);
+ const lowest=Math.min(...pitches),highest=Math.max(...pitches);
+ return lowest===highest?libraryPitchName(lowest):libraryPitchName(lowest)+'–'+libraryPitchName(highest);
+}
 function drawLibraryRoll({duration,notes}){
  const canvas=$('libraryRollNotes'),context=canvas.getContext('2d');
  const {width,height}=canvas;
- const pitches=notes.map(([pitch])=>pitch);
- const lowest=Math.min(...pitches),highest=Math.max(...pitches);
- setText('libraryRollPitches',lowest===highest?libraryPitchName(lowest):libraryPitchName(lowest)+'–'+libraryPitchName(highest));
+ setText('libraryRollPitches',libraryPitchRange(notes));
  if(!context)return;
- const colors=chartColors[chartIsDark()?'dark':'light'];
+ const colors=chartPalette;
  const bottom=Math.floor(lowest/12)*12,top=Math.min(127,Math.floor(highest/12)*12+11);
  const row=height/(top-bottom+1),scale=width/(duration||1);
  context.clearRect(0,0,width,height);
@@ -652,8 +665,17 @@ function renderLibraryRoll(song,unavailable){
  $('libraryWaterfallToggle').hidden=!hasNotes;
  fillLibraryParts(data||null);
  $('libraryRollPitches').hidden=!hasNotes;
+ $('libraryRollSummary').hidden=!hasNotes;
+ if(hasNotes){
+  // Text alternative for the canvas charts: duration, note count, pitch range
+  // and A/B selection, announced once rather than only painted on canvas.
+  const summary='音符图：时长 '+rollTime(data.duration)+'，'+data.notes.length+' 个音符，音域 '+libraryPitchRange(data.notes);
+  setText('libraryRollSummary',summary);
+  $('libraryRollNotes').setAttribute('aria-description',t(summary));
+  $('libraryWaterfall').setAttribute('aria-description',t(summary));
+ }
  $('libraryRollRetry').hidden=!roll?.error;
- $('libraryRollRetry').disabled=unavailable;
+ setDisabled('libraryRollRetry',unavailable,'offline');
  const status=roll?.error?t('无法显示曲目预览。'):data?(hasNotes?'':t('此曲目没有音符。')):unavailable?t('暂时无法读取曲目预览。'):t('正在读取音符…');
  $('libraryRollStatus').hidden=!status;
  setText('libraryRollStatus',status);
@@ -683,8 +705,13 @@ function renderLibraryRoll(song,unavailable){
  range.hidden=!loop||!(start>=0&&end>start&&end<=duration);
  if(!range.hidden){range.style.left=left(start);range.style.width=left(end-start);}
  setText('libraryRollRange',range.hidden?'':'A '+rollTime(start)+' · B '+rollTime(end));
- $('libraryRollSetA').disabled=unavailable||position>=duration||(end>0&&end<=duration&&position>=end);
- $('libraryRollSetB').disabled=unavailable||position<=start;
+ $('libraryRollSetA').setAttribute('aria-label',t('设为 A 点')+' '+positionLabel);
+ $('libraryRollSetB').setAttribute('aria-label',t('设为 B 点')+' '+positionLabel);
+ setDisabled('libraryRollSetA',unavailable||position>=duration||(end>0&&end<=duration&&position>=end),
+  unavailable?'offline':'cannotPoint');
+ setDisabled('libraryRollSetB',unavailable||position<=start,unavailable?'offline':'cannotPoint');
+ $('libraryMarkStart').setAttribute('aria-label',t('用当前进度设 A 点')+' '+positionLabel);
+ $('libraryMarkEnd').setAttribute('aria-label',t('用当前进度设 B 点')+' '+positionLabel);
  const playhead=$('libraryRollPlayhead');
  playhead.hidden=offline()||playback?.id!==song.id||playback.state!=='playing';
  if(!playhead.hidden)playhead.style.left=left(playback.position_ms);
@@ -694,12 +721,19 @@ function renderLibrary(){
  const unavailable=offline()||libraryPending,selected=selectedSong(),playing=!offline()&&playback?.state==='playing';
  const timed=playback?.mode==='rhythm',following=timed||playback?.mode==='follow';
  const writing=unavailable||playing||Boolean(lastState?.busy);
+ // One condition -> one canonical reason, shared by disabled tooltips,
+ // accessible descriptions and the visible guidance line below.
+ const editReason=offline()?'offline':libraryPending||lastState?.busy?'busy':playing?'playing':!selected?'noSong':'';
+ const playReason=editReason||(!lastState?.piano_ready?'noPiano':'');
+ const followReason=playReason||(!lastState?.led_ready?'noLeds':'');
  $('librarySelect').disabled=unavailable||!libraryMatches;
  $('librarySearch').disabled=$('librarySort').disabled=unavailable||!libraryItems?.length;
- $('libraryChoose').disabled=writing;
- $('libraryRefresh').disabled=unavailable||libraryRead;
- $('libraryPlay').disabled=writing||!selected||!lastState?.piano_ready;
- $('libraryPreviewNext').disabled=$('libraryFollowMode').disabled=$('libraryFollow').disabled=$('libraryPlay').disabled||!lastState?.led_ready;
+ setDisabled('libraryChoose',writing,offline()?'offline':playing?'playing':'busy');
+ setDisabled('libraryRefresh',unavailable||libraryRead,offline()?'offline':'busy');
+ setDisabled('libraryPlay',Boolean(playReason),playReason);
+ setDisabled('libraryFollow',Boolean(followReason),followReason);
+ setDisabled('libraryFollowMode',Boolean(followReason),followReason);
+ setDisabled('libraryPreviewNext',Boolean(followReason),followReason);
  const previewNext=$('libraryPreviewNext').checked;
  $('libraryPreviewBrightnessField').hidden=!previewNext;
  $('libraryPreviewBrightness').disabled=!previewNext||$('libraryPreviewNext').disabled;
@@ -719,9 +753,12 @@ function renderLibrary(){
  setText('libraryPracticeSummary',selected?$('librarySpeed').value+'% · '+(loop?t('A/B 循环'):t('整曲')):'');
  $('libraryLoopStart').disabled=$('libraryLoopEnd').disabled=optionsDisabled||!loop;
  const canMark=!optionsDisabled&&loop&&playback?.id===selected.id&&playback.duration_ms>0;
- $('libraryMarkStart').disabled=$('libraryMarkEnd').disabled=!canMark;
- $('libraryDownload').disabled=unavailable||!selected;
- $('libraryEdit').disabled=$('libraryDelete').disabled=$('libraryRenameSave').disabled=writing||!selected;
+ setDisabled('libraryMarkStart',!canMark,'cannotMark');
+ setDisabled('libraryMarkEnd',!canMark,'cannotMark');
+ setDisabled('libraryDownload',Boolean(editReason),editReason);
+ setDisabled('libraryEdit',Boolean(editReason),editReason);
+ setDisabled('libraryDelete',Boolean(editReason),editReason);
+ setDisabled('libraryRenameSave',Boolean(editReason),editReason);
  const song=libraryItems?.find(item=>item.id===playback?.id)?.name||'MIDI';
  const progress=$('libraryProgress'),duration=Number(playback?.duration_ms)||0,position=Number(playback?.position_ms)||0;
  progress.hidden=!playing||duration<=0;
@@ -735,14 +772,13 @@ function renderLibrary(){
   completed:(following?t('跟弹完成 · '):t('播放完成 · '))+song,
   stopped:following?t('跟弹已结束'):t('播放已停止'),error:playback?.error||(following?t('跟弹失败'):t('播放失败'))};
  const disconnected=reachable===false||sessionClosed;
- const guide=disconnected?t('设备离线，当前播放状态未知。'):
+ const guide=disconnected?t(disabledReason('offline')):
   !libraryItems&&$('libraryLoadRetry').hidden?t('正在读取曲库…'):
   !libraryItems?t('曲库读取失败，可重试。'):
   !libraryItems.length?t('上传 MIDI 或录制演奏后，可以播放或跟弹。'):
   !libraryMatches?t('没有匹配曲目，可修改搜索词。'):
-  !selected?t('请选择一首曲目。'):
-  !lastState?.piano_ready?t('连接 USB 钢琴后即可播放或跟弹。'):
-  !lastState.led_ready?t('灯带就绪后可跟弹。现在可以播放到钢琴。'):'';
+  playReason?t(disabledReason(playReason)):
+  followReason?t(disabledReason(followReason)):'';
  setText('libraryPlayback',disconnected?guide:labels[playback?.state]||guide);
  $('libraryPlaybackTime').hidden=!playing||!duration;
  if(playing&&duration)setText('libraryPlaybackTime',location);

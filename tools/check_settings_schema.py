@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas/light-settings.json"
+CONTRACT = ROOT / "firmware/piano_glint/src/settings_contract.h"
 FIRMWARE = ROOT / "firmware/piano_glint/src/web_config.h"
 FIRMWARE_IMPL = ROOT / "firmware/piano_glint/src/web_config.cpp"
 LIGHTING = ROOT / "web/control-panel/src/lighting.ts"
@@ -59,7 +60,9 @@ def module_enum_values(text: str, name: str) -> list[str]:
 
 def main() -> int:
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-    config = FIRMWARE.read_text(encoding="utf-8") + "\n" + FIRMWARE_IMPL.read_text(encoding="utf-8")
+    config = (CONTRACT.read_text(encoding="utf-8") + "\n" +
+              FIRMWARE.read_text(encoding="utf-8") + "\n" +
+              FIRMWARE_IMPL.read_text(encoding="utf-8"))
     arrays = firmware_arrays(config)
 
     # 1. Firmware implements the spec.

@@ -34,23 +34,7 @@ Json parse(const char *text, size_t length) {
 
 Json parse(const char *text) { return parse(text, std::strlen(text)); }
 
-constexpr const char *defaultSettingsJson = R"({
-    "brightness":32,"color_a":[0,0,255],"color_b":[255,96,0],"color_wrong":[255,0,0],
-    "hand_left_color":[37,174,242],"hand_right_color":[245,166,35],
-    "background":[255,255,255],"background_level":25,"background_enabled":false,"velocity":false,"fade_ms":0,
-    "adjacent":0,"adjacent_level":25,"light_mode":"custom","mode_ms":1000,"pulse_radius":10,
-    "pulse_flicker":0,
-    "adjacent_palette":{"inherit":true,"color":[0,128,255]},
-    "color_mode":"single","palette_low":[0,128,255],"palette_high":[255,32,128],"velocity_curve":0,
-    "gradient_stops":[],"scale_key":0,
-    "rainbow_flow":{"enabled":false,"speed":100},"rainbow_palette":"spectrum",
-    "rainbow_scale":100,"rainbow_offset":0,"note_density_palette":{"low":[0,128,255],"high":[255,72,32]},
-    "zone_limits":[59,83],"zone_colors":[[0,128,255],[0,255,128],[255,96,32]],
-    "count":176,"start":2,"reverse":false,"density":144,"note_min":21,"note_max":108,
-    "offsets":[[55,1],[92,2]],"note_map":{},"freeplay":false,"presets":[],
-    "standby_mode":"disabled","standby_seconds":300,"standby_speed":100,"standby_brightness":100,"standby_palette":{"inherit":true,"color":[0,128,255]},
-    "follow":null,"pixel_order":"GRB"
-  })";
+// defaultSettingsJson is generated in settings_contract.h.
 
 Json defaults() {
   // The defaults document is immutable: keep one parsed copy and hand out

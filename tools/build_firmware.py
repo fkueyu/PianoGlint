@@ -43,6 +43,8 @@ def build(cli, build_path):
         with TemporaryDirectory(dir=BUILD_LOCK.parent) as temporary:
             staged_image = Path(temporary) / destination.name
             shutil.copyfile(image, staged_image)
+            subprocess.run([sys.executable, str(ROOT / "tools" / "check_budget.py"),
+                            "--image", str(staged_image)], check=True)
             staged_image.replace(destination)
         print(destination)
 

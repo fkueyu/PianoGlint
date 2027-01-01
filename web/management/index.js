@@ -19,6 +19,34 @@ function actionFeedback(id,text,error=false){
 function requestError(error){
  return error.name==='AbortError'?t('设备响应超时，请检查连接后重试。'):error.message;
 }
+// Canonical disabled reasons: one condition -> one translatable sentence.
+// setDisabled() is the only place that writes .disabled for state-driven
+// controls, so tooltips, accessible descriptions and host tests share one map.
+const DISABLED_REASONS={
+ offline:'设备离线，请等待重连。',
+ busy:'设备正在处理中，请稍候。',
+ playing:'请先停止当前播放。',
+ noSong:'请先选择一首曲目。',
+ noPiano:'连接 USB 钢琴后即可播放或跟弹。',
+ noLeds:'灯带就绪后可跟弹。',
+ cannotMark:'播放本曲并开启片段循环后，才能用当前进度设点。',
+ cannotPoint:'请把选点移动到曲目有效位置后再设点。',
+};
+function disabledReason(key){return DISABLED_REASONS[key]||'';}
+function setDisabled(id,condition,reasonKey){
+ const node=$(id),disabled=Boolean(condition),source=disabled?disabledReason(reasonKey):'';
+ node.disabled=disabled;
+ if(source){
+  node.dataset.disabledReason=source;
+  node.setAttribute('title',t(source));
+  node.setAttribute('aria-description',t(source));
+ }else{
+  delete node.dataset.disabledReason;
+  node.removeAttribute('title');
+  node.removeAttribute('aria-description');
+ }
+ return source;
+}
 function confirmAction(title,detail,label,destructive=false){
  const dialog=$('confirmAction');
  if(typeof dialog.showModal!=='function')return Promise.resolve(window.confirm(title+'\n\n'+detail));
@@ -40,7 +68,7 @@ function notice(text,error=false){
  setText('message',text);
  $('message').className=error?'error':'';
  renderSettingsActions();
- if(text&&!error)noticeTimer=setTimeout(()=>notice(''),4000);
+ if(text&&!error)noticeTimer=setTimeout(()=>notice(''),3000);
 }
 function enqueue(job){queue=queue.then(job).catch(e=>notice(requestError(e),true));return queue;}
 function api(path,value,binary=false,timeoutMs){

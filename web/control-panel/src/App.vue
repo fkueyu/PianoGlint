@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { NAlert, NConfigProvider, NMessageProvider, darkTheme, enUS, zhCN } from 'naive-ui'
+import { NAlert, NConfigProvider, NMessageProvider, NModal, darkTheme, enUS, zhCN } from 'naive-ui'
 import CalibrationPage from './CalibrationPage.vue'
 import LightingPage from './LightingPage.vue'
 import ControlSidebar from './components/ControlSidebar.vue'
@@ -18,6 +18,7 @@ const initial = shallowRef<SettingsSnapshot>()
 const activeView = ref<{ busy: boolean; hasLocalEdits: boolean }>()
 const changing = ref(false)
 const navigationError = ref('')
+const leaveTarget = ref<{ view: View; push: boolean } | null>(null)
 const device = shallowRef<DeviceStatus>()
 const online = ref(false)
 const locale = computed(() => language.value === 'en' ? enUS : zhCN)
@@ -51,16 +52,7 @@ function updateConnection(status: DeviceStatus | undefined, reachable: boolean) 
   online.value = reachable
 }
 
-async function navigate(target: View, push = true) {
-  if (target === page.value) return true
-  if (changing.value) return false
-  navigationError.value = ''
-  if (activeView.value?.busy) {
-    navigationError.value = '请等当前操作完成后再切换页面。'
-    return false
-  }
-  if (activeView.value?.hasLocalEdits && !window.confirm(t('有修改尚未应用到设备。离开此页会丢失这些修改，确定切换吗？'))) return false
-
+async function performNavigate(target: View, push = true) {
   changing.value = true
   try {
     // Keep the current view mounted until the destination can render its settings.
@@ -69,7 +61,6 @@ async function navigate(target: View, push = true) {
     if (push) history.pushState(null, '', '/' + target)
     initial.value = snapshot
     page.value = target
-    changing.value = false
     await nextTick()
     const main = document.querySelector('main.workstation')
     if (main) main.scrollTop = 0
@@ -83,10 +74,46 @@ async function navigate(target: View, push = true) {
   }
 }
 
+async function navigate(target: View, push = true) {
+  if (target === page.value) return true
+  if (changing.value) return false
+  navigationError.value = ''
+  if (activeView.value?.busy) {
+    navigationError.value = '请等当前操作完成后再切换页面。'
+    return false
+  }
+  // Use the same styled dialog pattern as the management page; a native
+  // confirm() would ignore the selected interface language and visual style.
+  if (activeView.value?.hasLocalEdits) {
+    leaveTarget.value = { view: target, push }
+    return false
+  }
+  return performNavigate(target, push)
+}
+
+function cancelLeave() {
+  const pending = leaveTarget.value
+  leaveTarget.value = null
+  // A cancelled back/forward navigation must restore the URL of the page we stayed on.
+  if (pending && !pending.push && readLocation() !== page.value) {
+    history.replaceState(null, '', '/' + page.value)
+  }
+}
+
+async function confirmLeave() {
+  const pending = leaveTarget.value
+  leaveTarget.value = null
+  if (pending) await performNavigate(pending.view, pending.push)
+}
+
+function focusLeaveCancel() {
+  nextTick(() => document.querySelector<HTMLElement>('.n-dialog__action .n-button')?.focus())
+}
+
 async function restoreHistory() {
   const target = readLocation()
   if (changing.value) return
-  if (!(await navigate(target, false)) && readLocation() === target) {
+  if (!(await navigate(target, false)) && !leaveTarget.value && readLocation() === target) {
     history.replaceState(null, '', '/' + page.value)
   }
 }
@@ -103,7 +130,7 @@ onUnmounted(() => {
 
 <template>
   <NConfigProvider :theme="theme === 'dark' ? darkTheme : null" :theme-overrides="themeOverrides" :locale="locale">
-    <NMessageProvider placement="top" :max="1" :duration="2200" :closable="false">
+    <NMessageProvider placement="top" :max="1" :duration="3000" :closable="false">
       <div class="app-shell">
         <ControlSidebar :current="page" :connection="connection" :connected="online"
           :changing="changing" :connecting="!device && !!activeView?.busy" @navigate="navigate" />
@@ -117,5 +144,13 @@ onUnmounted(() => {
         </div>
       </div>
     </NMessageProvider>
+    <NModal :show="!!leaveTarget" preset="dialog"
+      :title="t('离开当前页面？')" :content="t('有修改尚未应用到设备。离开此页会丢失这些修改，确定切换吗？')"
+      :positive-text="t('离开此页')" :negative-text="t('取消')"
+      :style="{ width: 'min(360px, calc(100vw - 32px))' }"
+      @after-enter="focusLeaveCancel" @negative-click="cancelLeave"
+      @positive-click="confirmLeave" @cancel="cancelLeave"
+      @update:show="value => !value && cancelLeave()">
+    </NModal>
   </NConfigProvider>
 </template>

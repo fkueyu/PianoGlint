@@ -35,10 +35,10 @@
 
 | 内容 | 唯一来源 | 使用方 |
 | --- | --- | --- |
-| 灯光设置契约（字段、默认值、枚举） | `schemas/light-settings.json` | 固件校验、两个前端；`tools/check_settings_schema.py` 校验一致性 |
+| 灯光设置契约（字段、默认值、枚举） | `schemas/light-settings.json` | 固件侧由 `tools/gen_settings_contract.py` 生成 `settings_contract.h`；两个前端副本由 `tools/check_settings_schema.py` 兜底校验 |
 | 设置校验规则（范围、组合约束） | `firmware/piano_glint/src/web_config.h` | 固件 |
 | 设计令牌（颜色、间距、控件高度） | `web/shared/theme.css` | 控制面板、管理页 |
-| 设备接口路径 | `web/shared/endpoints.ts` | 控制面板、管理页 |
+| 设备接口路径 | `web/shared/endpoints.ts` | 控制面板、管理页、固件；`make check-routes` 校验两端一致 |
 | 场景文档（版本、字段、枚举、上限） | `schemas/scene-document.json` | 固件解析、管理页场景编辑器、`/api/scenes`；`tools/check_scene_schema.py` 校验一致性 |
 | 页头结构（品牌、logo、状态 chip） | `web/shared/mast.css` | 控制面板、管理页 |
 | 主题模式（跟随系统/浅色/深色） | `web/shared/theme-mode.js` | 两个前端；解析结果写到 `<html data-theme>`，页面头部的小脚本在 CSS 之前恢复偏好 |
@@ -49,8 +49,9 @@
 
 ## 模块边界
 
-- **固件 Web 层**按资源拆分：`web_server.cpp` 负责路由、响应头和设备任务；`web_wifi`、`web_settings`、`web_library`、`web_firmware` 分别处理配网、设置/场景、曲库和 OTA。共享声明集中在 `web_internal.h`。
+- **固件 Web 层**按资源拆分：`web_server.cpp` 负责路由、响应头和设备任务；`web_wifi`、`web_settings`、`web_library`、`web_firmware` 分别处理配网、设置/场景、曲库和 OTA。共享声明集中在 `web_internal.h`。HTTP 守卫（Host/DNS rebinding、token、Origin、上传文件名、Content-Type）的纯判定抽在 `web_guards.h`，由 `tests/firmware/web_guard_test.cpp` 在宿主机回归。
 - **灯效**由 `piano_lights.cpp` 负责状态、命令和 MIDI 路由；渲染拆成 `piano_lights_render/effects/colors/standby/compose` 五个实现文件。待机效果只在 `piano_lights_standby.cpp` 内修改。
+- **MIDI 桥接编码**：`midi_bridge.h` 抽离 USB-MIDI 批量打包与 BLE-MIDI 时间戳/静音报文编码，`.ino` 主循环只负责调度与队列；`tests/firmware/midi_bridge_test.cpp` 在宿主机回归线格式。
 - **App 提示路由**：`synthesia_router.h` 是无 Arduino 依赖的纯 C++ 路由，拆分 Synthesia 的提示音（`note_on` 力度 1，只进灯带）与发声音符（力度 > 1，转发钢琴），并按提示通道给出左右手配色组；`piano_glint.ino` 负责自动识别会话和把路由结果写入各队列。弹琴吧的 SysEx 提示协议仍在 `.ino` 里，不受影响。
 - **曲库**由 `midi_library.cpp`（条目与文件）、`practice_presets.cpp`、`library_backup.cpp` 组成；它们共用 `midi_library_internal.h`。
 - **控制面板**是 Vue + Naive UI，负责 `/lighting` 和 `/calibration`；只有这两个页面需要复杂表单和实时试亮。
@@ -63,12 +64,15 @@
 - 设置采用“默认值 + 覆盖字段”建模；固件缓存解析后的默认设置，并向校验/重置返回克隆。
 - 设备有两个等大的 OTA 应用分区 `app0`/`app1`（对外显示为运行槽 A/B）和一个数据分区。OTA 写入未运行的槽，校验后切换启动项；失败时由 Arduino/ESP-IDF 的 OTA 流程回滚。数据分区不随应用槽切换。
 - 网页升级只上传应用镜像，不修改灯光设置、Wi-Fi 或曲库。
+- 体积预算由 `tools/check_budget.py` 守护：应用镜像超过 `app0` 分区 80% 告警、90% 拒绝编译产物；内嵌页面 gzip 分别限控制面板 450 KiB、管理页中英各 140 KiB（达预算 90% 告警），在 `make check-budget` 与固件构建时执行。
 
 ## 构建与验证
 
 ```sh
 make test        # 固件宿主测试、管理页交互测试
-make check       # 设置/场景契约
+make check       # 生成设置契约头并校验设置/场景/路由契约
+make check-routes # endpoints.ts 与固件路由一致
+make check-budget # 内嵌页面与应用镜像体积预算
 make check-assets # 内嵌页面头文件与网页源码一致
 make firmware    # OTA 镜像
 ```
@@ -78,7 +82,7 @@ make firmware    # OTA 镜像
 ## 当前风险
 
 1. `web/management/library.js` 仍是管理页最大的单文件。职责已经收窄到曲库本身，但如果继续增加预览、练习或备份逻辑，应拆成独立模块。
-2. 内嵌网页头文件是生成物但仍入库，编译不依赖前端工具链；提交前/发布前用 `build_control_panel.py --check` 和 `build_management.py --check` 阻止漂移；本仓库不配置持续集成。
+2. 内嵌网页头文件是生成物但仍入库，编译不依赖前端工具链；`.github/workflows/checks.yml` 在每次推送和 PR 上运行 `make test check-all` 与 `make web`，并用 `make check-assets` 阻止生成物漂移；固件镜像仍在本地编译并需实机验证。
 3. 管理页使用局域网 HTTP，没有 TLS。设备应只放在可信网络，安全边界见 [安全说明](../SECURITY.md)。
 4. 灯位映射同时存在于固件 `PianoLights::position` 和前端 `web/control-panel/src/mapping.ts`；`tests/firmware/fixtures/pixel-positions.txt` 是两端共用的黄金用例，修改一侧必须同时更新另一侧。
 5. 固件改动必须在实机验证启动和灯带输出。宿主测试无法捕获 Xtensa 代码生成、USB 枚举和 RMT 时序问题。

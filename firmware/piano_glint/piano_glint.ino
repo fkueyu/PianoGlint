@@ -19,6 +19,7 @@
 #include "src/led_strip.h"
 #include "src/onboard_led.h"
 #include "src/midi_flow.h"
+#include "src/midi_bridge.h"
 #include "src/recording.h"
 #include "src/midi_library.h"
 #include "src/midi_monitor.h"
@@ -592,11 +593,11 @@ void loop() {
     usbEndpointReady = physicalReady;
     const bool ready = physicalReady && usbRouting == UsbRouting::Enabled;
     sessionUpdate(ready);
-    uint8_t output[64]{};
+    uint8_t silenceOutput[usbMidiBatchCapacity]{};
     if (physicalReady && silencePending && millis() - lastSilenceAttempt >= 20) {
         lastSilenceAttempt = millis();
-        const auto batch = makeMidiSilence(silencePending, output, sizeof(output));
-        if (usb.midiSend(output, batch.bytes)) {
+        const auto batch = makeMidiSilence(silencePending, silenceOutput, sizeof(silenceOutput));
+        if (usb.midiSend(silenceOutput, batch.bytes)) {
             silencePending &= ~batch.channels;
             ++silenceCount;
         } else {
@@ -615,15 +616,8 @@ void loop() {
         }
     }
     TimedMidi timed{};
-    size_t length = 0;
-    uint16_t sentChannels = 0;
-    const auto append = [&](MidiMessage message) {
-        output[length++] = message.status >> 4;
-        output[length++] = message.status;
-        output[length++] = message.first;
-        output[length++] = message.second;
-        sentChannels |= 1U << (message.status & 0x0f);
-    };
+    UsbMidiBatch batch;
+    const auto append = [&](MidiMessage message) { batch.append(message); };
     const bool followBatch = playbackFollow;
     const bool backing = playbackBacking;
     const bool fileBatch = localSong && (!followBatch || playbackRhythm || backing) &&
@@ -631,38 +625,38 @@ void loop() {
     if (fileBatch) {
         const uint32_t now = millis();
         MidiMessage pedal;
-        while (backing && !playbackTimeline.delayRemaining(now) && length < sizeof(output) && backingPedal.takeRestore(pedal))
+        while (backing && !playbackTimeline.delayRemaining(now) && !batch.full() && backingPedal.takeRestore(pedal))
             append(pedal);
-        for (unsigned i = 0; i < 64 && length < sizeof(output); ++i) {
+        for (unsigned i = 0; i < 64 && !batch.full(); ++i) {
             const auto *event = playbackTimeline.takeDueEvent(*localSong, now);
             if (!event) break;
             if (!followBatch || (backing && (isBackingNote(*event, localPart) || backingPedal.allows(event->message))))
                 append(event->message);
         }
     } else if (!localSong) {
-        while ((!physicalReady || !silencePending) && length < sizeof(output) &&
+        while ((!physicalReady || !silencePending) && !batch.full() &&
                xQueueReceive(toPiano, &timed, 0) == pdTRUE) {
             raiseMaximum(usbQueueStats.waitMax, millis() - timed.queuedAt);
             append(timed.message);
         }
     }
-    if (length) {
-        if (ready && usb.midiSend(output, length)) {
-            usbSent += length / 4;
-            usedChannels |= sentChannels;
-            trackSounding(output, length);
+    if (batch.bytes) {
+        if (ready && usb.midiSend(batch.packets, batch.bytes)) {
+            usbSent += batch.bytes / 4;
+            usedChannels |= batch.channels;
+            trackSounding(batch.packets, batch.bytes);
             if (fileBatch) {
                 const uint32_t at = millis();
-                for (size_t i = 0; i < length; i += 4) {
-                    const MidiMessage event{output[i + 1], output[i + 2], output[i + 3]};
+                for (size_t i = 0; i < batch.bytes; i += 4) {
+                    const MidiMessage event{batch.packets[i + 1], batch.packets[i + 2], batch.packets[i + 3]};
                     if (!followBatch) pianoLights.appMidi(event, at);
                     monitor.add(MidiMonitor::Source::File, event, at);
                 }
             }
         } else {
-            usbFailures += length / 4;
+            usbFailures += batch.bytes / 4;
             lastError = ready ? "USB_SEND_FAIL" : "USB_WAITING";
-            silencePending |= usedChannels | sentChannels;
+            silencePending |= usedChannels | batch.channels;
             usedChannels = 0;
             clearSounding();
             if (fileBatch) sessionFinishSong(PlaybackState::Error, "USB MIDI 发送失败，已停止播放");
@@ -683,11 +677,9 @@ void loop() {
     if (client != BLE_HS_CONN_HANDLE_NONE && bleSilencePending && millis() - lastBleSilence >= 20) {
         lastBleSilence = millis();
         const uint8_t channel = __builtin_ctz(bleSilencePending);
-        const uint8_t status = 0xb0 | channel;
-        const uint16_t time = millis() & 0x1fff;
-        const uint8_t high = 0x80 | (time >> 7), low = 0x80 | (time & 0x7f);
-        const uint8_t clear[]{high, low, status, 64, 0, low, status, 66, 0, low, status, 120, 0};
-        if (notifyMidi(client, clear, sizeof(clear))) bleSilencePending &= ~(1U << channel);
+        uint8_t clear[bleMidiSilenceSize]{};
+        const size_t size = bleMidiSilencePacket(clear, channel, millis());
+        if (notifyMidi(client, clear, size)) bleSilencePending &= ~(1U << channel);
         else ++bleFailures;
     }
     for (unsigned i = 0; !bleSilencePending && i < 8 && xQueueReceive(toClient, &timed, 0) == pdTRUE; ++i) {
@@ -695,10 +687,9 @@ void loop() {
         if (client == BLE_HS_CONN_HANDLE_NONE) continue;
         const auto message = timed.message;
         raiseMaximum(bleQueueStats.waitMax, millis() - timed.queuedAt);
-        const uint16_t ms = timed.queuedAt & 0x1fff;
-        const uint8_t packet[]{uint8_t(0x80 | (ms >> 7)), uint8_t(0x80 | (ms & 0x7f)),
-            message.status, message.first, message.second};
-        if (notifyMidi(client, packet, 3 + midiDataSize(message.status))) {
+        uint8_t packet[5]{};
+        const size_t size = bleMidiPacket(packet, timed.queuedAt, message);
+        if (notifyMidi(client, packet, size)) {
             ++bleSent;
             bleUsedChannels |= 1U << (message.status & 0x0f);
         } else {

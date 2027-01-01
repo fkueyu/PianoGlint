@@ -97,12 +97,47 @@ test('text and control tokens keep 4.5:1 contrast in both themes', () => {
       ['on-action', 'primary-hover', '--pgl-on-action on primary hover'],
       ['on-action', 'primary-active', '--pgl-on-action on primary active'],
       ['danger', 'surface', '--pgl-danger on surface'],
+      ['success', 'surface', '--pgl-success on surface'],
+      ['attention', 'surface', '--pgl-attention on surface'],
+      ['on-danger', 'danger', '--pgl-on-danger on danger'],
     ]
     for (const [foreground, background, label] of pairs) {
       const ratio = contrast(vars[foreground], vars[background])
       assert.ok(ratio >= 4.5, `${theme}: ${label} is ${ratio.toFixed(2)}:1, expected >= 4.5`)
     }
   }
+})
+
+test('Naive prose matches the management page baseline while controls stay 14 px', () => {
+  const tokens = resolve(light, 'light')
+  const overrides = buildThemeOverrides(tokens)
+  assert.equal(light['text-base'], '16px')
+  assert.equal(light['leading-base'], '1.7')
+  assert.equal(light['text-body'], '14px')
+  assert.equal(overrides.common?.fontSize, tokens['text-base'])
+  assert.equal(overrides.common?.lineHeight, tokens['leading-base'])
+  assert.equal(overrides.Card?.lineHeight, tokens['leading-base'])
+  assert.equal(overrides.Dialog?.fontSize, tokens['text-base'])
+  assert.equal(overrides.Dialog?.lineHeight, tokens['leading-base'])
+  for (const size of [
+    overrides.Button?.fontSizeMedium, overrides.Input?.fontSizeMedium,
+    overrides.InternalSelection?.fontSizeMedium, overrides.InternalSelectMenu?.optionFontSizeMedium,
+    overrides.Collapse?.titleFontSize,
+  ]) assert.equal(size, tokens['text-body'])
+})
+
+test('dark theme overrides every visual token and separates danger from primary', () => {
+  const visual = Object.keys(light).filter(name =>
+    !/^(text-|leading-|space-|radius-|control-height|action-height|heading-top|hint-gap|action-gap|section-gap|brand-|sidebar-width|page-|font-)/.test(name))
+  for (const name of visual) assert.ok(dark[name], `dark --pgl-${name} must be defined`)
+  for (const name of ['canvas', 'surface', 'inset', 'divider', 'primary', 'danger', 'chart-lane', 'chart-note', 'chart-grid']) {
+    assert.notEqual(dark[name], light[name], `dark --pgl-${name} should change`)
+  }
+  // Danger is a distinct deep crimson in light and a lighter rose in dark,
+  // never the same hue/step as the primary CTA.
+  assert.notEqual(light.danger, light.primary)
+  assert.notEqual(dark.danger, dark.primary)
+  assert.match(dark.danger, /^#[0-9a-f]{6}$/)
 })
 
 test('reduced motion shortens every transition, including Naive UI components', () => {

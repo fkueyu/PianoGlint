@@ -17,7 +17,8 @@
   --pgl-disabled: #9aa2ae;
   /* Vermilion is the single high-emphasis colour: primary CTA fills, the
      current-page bar and must-scan markers. Button fills use the deeper step
-     so white labels keep 4.5:1 or better. */
+     so white labels keep 4.5:1 or better. Destructive actions use a distinct
+     deep crimson in outline style; only the confirm dialog uses a solid fill. */
   --pgl-vermilion: #e63946;
   --pgl-primary: #d02b3a;
   --pgl-primary-hover: #b82331;
@@ -38,9 +39,9 @@
   --pgl-attention: #8a6414;
   --pgl-attention-fill: #fbf3df;
   --pgl-attention-border: #ecd8a6;
-  --pgl-danger: #c22a38;
-  --pgl-danger-fill: #fdecee;
-  --pgl-danger-border: #f0b9bf;
+  --pgl-danger: #9e1b32;
+  --pgl-danger-fill: #fcf2f3;
+  --pgl-danger-border: #d9a7b0;
   /* Flat surfaces: white cards on paper, one cool hairline, no decoration. */
   --pgl-card-border: #e2e8f0;
   --pgl-glass-bg: #ffffff;
@@ -52,6 +53,20 @@
   --pgl-input-border-focus: #457b9d;
   --pgl-button-bg: #ffffff;
   --pgl-button-border: #8a94a6;
+  /* Piano roll and waterfall chart palette: cool paper lanes, ink keys,
+     steel-blue notes, pine played marks; shared by canvas and CSS tokens. */
+  --pgl-chart-lane: #f1f3f5;
+  --pgl-chart-sharp-lane: #e6eaf0;
+  --pgl-chart-sharp-key: #1a1a2e;
+  --pgl-chart-light-key: #ffffff;
+  --pgl-chart-guide: #9aa7b8;
+  --pgl-chart-note: #457b9d;
+  --pgl-chart-played: #1f7a70;
+  --pgl-chart-dim: #8a93a3;
+  --pgl-chart-grid: #d5dbe5;
+  --pgl-chart-shade: #e8edf3;
+  --pgl-hand-left: #25aef2;
+  --pgl-hand-right: #f5a623;
   /* Selection is the sand inline highlight: translucent, no radius. */
   --pgl-selection: rgba(233, 196, 106, 0.45);
   --pgl-focus-glow: 0 0 0 3px rgba(69, 123, 157, 0.18);
@@ -63,9 +78,11 @@
   --pgl-shadow-button: none;
   --pgl-shadow-button-hover: none;
   --pgl-shadow-button-active: none;
-  /* Type: Inter plus system fallbacks, one family for the whole product.
-     Sizes: 12, 14, 16, 17 (card and panel titles), 20 (dialogs), 28–36 (page
-     titles); three leadings, weight does the rest. */
+  /* Type: one family for the whole product, with system fallbacks so the
+     offline device page never blocks on a webfont. Both front ends set their
+     root to --pgl-text-base / --pgl-leading-base (16 px / 1.7) for prose and
+     use --pgl-text-body (14 px) for controls, fields, navigation and tables.
+     Naive UI reads these same tokens through src/ui-theme.ts. */
   --pgl-text-xs: 12px;
   --pgl-text-sm: 12px;
   --pgl-text-body: 14px;
@@ -201,9 +218,9 @@ body {
   --pgl-attention: #f0cf7f;
   --pgl-attention-fill: #332b1a;
   --pgl-attention-border: #5a4c2c;
-  --pgl-danger: #ff8a94;
+  --pgl-danger: #ffa3ab;
   --pgl-danger-fill: #3a1f29;
-  --pgl-danger-border: #5e2f38;
+  --pgl-danger-border: #7a414c;
   --pgl-card-border: #2f3448;
   --pgl-glass-bg: #1b1d2d;
   --pgl-bar-bg: #1b1d2d;
@@ -214,6 +231,16 @@ body {
   --pgl-input-border-focus: #8ab6d4;
   --pgl-button-bg: #1b1d2d;
   --pgl-button-border: #646e8c;
+  --pgl-chart-lane: #1b1d2d;
+  --pgl-chart-sharp-lane: #242739;
+  --pgl-chart-sharp-key: #0b0c15;
+  --pgl-chart-light-key: #cfd5e2;
+  --pgl-chart-guide: #63708a;
+  --pgl-chart-note: #7fb3d3;
+  --pgl-chart-played: #4fc3b4;
+  --pgl-chart-dim: #6c7890;
+  --pgl-chart-grid: #333950;
+  --pgl-chart-shade: #262a3d;
   --pgl-selection: rgba(240, 207, 127, 0.30);
   --pgl-focus-glow: 0 0 0 3px rgba(138, 182, 212, 0.24);
   --pgl-shadow-card: none;

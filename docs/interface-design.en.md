@@ -45,21 +45,22 @@ The page follows the eye-tracking scan: a full top sweep across the heading and 
 | Text | `#2E3242` | `#DCDFE9` | Paragraphs, controls, tables |
 | Muted | `#5F6877` | `#A7AEC0` | Help text, placeholders, secondary labels |
 | Disabled | `#9AA2AE` | `#7A8298` | Disabled text on inset |
-| Vermilion | `#E63946` (solid buttons `#D02B3A`) | `#FF6B78` | Single high emphasis: primary CTA, current nav bar, errors |
+| Vermilion | `#E63946` (solid buttons `#D02B3A`) | `#FF6B78` | Single high emphasis: primary CTA, current nav bar |
+| Deep crimson | `#9E1B32` on `#FCF2F3` / border `#D9A7B0` | `#FFA3AB` on `#3A1F29` / border `#7A414C` | Destructive actions and errors: outline + cross mark, solid fill only for the final confirmation action |
 | Steel blue | `#457B9D` (text and controls `#3A6A89`) | `#8AB6D4` | Links, secondary headings, switches and sliders |
 | Pine | `#2A9D8F` (text `#1F7A70`) | `#5AC9BB` | Ready state and played marks |
 | Sand | `#E9C46A` | `#F0CF7F` | Inline highlight and selection (45% / 30%) |
 | Overlay shadow | `0 8px 24px rgba(26, 26, 46, 0.12)` | `0 12px 32px rgba(0, 0, 0, 0.5)` | Dropdown menus, colour panels, and popovers |
 | Backdrop | `rgba(26, 26, 46, 0.32)` | `rgba(8, 9, 16, 0.65)` | Dialog backdrop |
 
-Body, helper, and button labels keep at least 4.5:1 contrast on the surface they actually sit on, and input, select, button, and switch boundaries keep at least 3:1 on white cards while card outlines and dividers stay light hairlines. Vermilion `#E63946` is for non-text marks only; when it carries text it deepens to `#D02B3A` (white label 5.1:1), and steel blue `#457B9D` deepens to `#3A6A89` (5.8:1 on white). Status always includes text. Dark mode reuses the same token names and only overrides values under `:root[data-theme="dark"]`; components never add dark-only rules. In dark mode the note charts and waterfall use the same theme background and grid; left hand is cyan-blue, right hand orange, and A/B ranges use a translucent fill while notes stay legible.
+Body, helper, and button labels keep at least 4.5:1 contrast on the surface they actually sit on, and input, select, button, and switch boundaries keep at least 3:1 on white cards while card outlines and dividers stay light hairlines. Vermilion `#E63946` is for non-text marks only; when it carries text it deepens to `#D02B3A` (white label 5.1:1), and steel blue `#457B9D` deepens to `#3A6A89` (5.8:1 on white). Status always includes text. Destructive actions use deep crimson instead of vermilion: a neutral-surfaced outline with a cross mark and at least one 12 px action gap from the primary CTA, so Save and Delete are never told apart by label alone. Dark mode reuses the same token names and only overrides values under `:root[data-theme="dark"]`; components never add dark-only rules. In dark mode the note charts and waterfall use the same theme background and grid; left hand is cyan-blue, right hand orange, and A/B ranges use a translucent fill while notes stay legible. Canvas palettes read `--pgl-chart-*` and `--pgl-hand-left/right` from `theme.css` via `getComputedStyle` and refresh on `pianoglint-theme`, so no second colour table lives in `library.js`.
 
 ### Scale and type
 
 | Item | Values and use |
 | --- | --- |
-| Family | One sans family across the product: Inter with system-ui / -apple-system / Segoe UI / PingFang / Microsoft YaHei fallbacks. Hierarchy comes from size and weight (400 body, 600 emphasis, 700 headings) — no serif, no italics. |
-| Sizes | 12 px labels and helper text, 14 px controls and fields, 16 px body (line height 1.7), 17 px card and panel titles (600, line height 1.3), 20 px dialog titles, 28–36 px page titles (700, line height 1.15). Negative tracking is for English headings only — -0.02em on page titles and -0.01em on card titles — while Chinese headings use no tracking. Short labels may go uppercase with 0.06em tracking. |
+| Family | One sans family across the product: local Inter when installed, otherwise system-ui / -apple-system / Segoe UI / PingFang / Microsoft YaHei / Noto Sans SC. The offline firmware never loads a webfont, so there is no first-paint font swap. Hierarchy comes from size and weight (400 body, 600 emphasis, 700 headings) — no serif, no italics. |
+| Sizes | 12 px labels and helper text, 14 px controls and fields, 16 px body (line height 1.7), 17 px card and panel titles (600, line height 1.3), 20 px dialog titles, 28–36 px page titles (700, line height 1.15). Both front ends drive prose from `--pgl-text-base` (16 px) and `--pgl-leading-base` (1.7) — including Naive UI overrides — while `--pgl-text-body` (14 px) is reserved for controls, fields, navigation, and tables, so switching pages never changes the body size. Negative tracking is for English headings only — -0.02em on page titles and -0.01em on card titles — while Chinese headings use no tracking. Short labels may go uppercase with 0.06em tracking. |
 | Spacing | 4, 8, 12, 16, 24, 32, and 48 px are the common steps. Card padding 20 px, card gaps 16 px, action gaps 12 px within and between rows, long-page section gaps 48 px. Paragraph spacing 20 px, no first-line indent. |
 | Radius | 4 px for tags and status, 6 px for buttons, inputs, and navigation items, 8 px for cards and dialogs. No full pills except the switch track. |
 | Measure | Body columns stay at 65–75 characters (about 65ch) and large blocks are never centred; settings forms keep their existing two-column/single-column breakpoints and go single-column, left-aligned on narrow screens. |
@@ -72,9 +73,9 @@ Body, helper, and button labels keep at least 4.5:1 contrast on the surface they
 | Cards | White, 1px `#E2E8F0` hairline, 8 px radius, 20 px padding; no shadow at rest, `0 2px 8px rgba(26, 26, 46, 0.06)` on hover. |
 | Heading zone | Page title 28–36 px / 700, left-aligned, with a 1px rule across the content width beneath it; keywords go in the first three words and the lead stays within two lines. |
 | Sidebar and bars | Solid white with a 1px hairline (right / top); no frosted glass. |
-| Buttons | 6 px radius, 36 px high (44 px on touch). Primary CTA is solid vermilion with white text; secondary is white with an `#8A94A6` outline; hover only changes fill — no lift or scale. Destructive actions use a rose outline on white, or solid red with white text inside confirmation dialogs. |
+| Buttons | 6 px radius, 36 px high (44 px on touch). Primary CTA is solid vermilion with white text; secondary is white with an `#8A94A6` outline; hover only changes fill — no lift or scale. Destructive actions use a deep-crimson outline on the neutral button surface with a cross mark and are separated from primary actions by at least one 12 px gap; solid deep crimson appears only on the final action inside confirmation dialogs. |
 | Inputs | White, 1px `#8A94A6`, 6 px radius; hover edge `#7C8799`, focus edge `#457B9D` with a 3 px `rgba(69, 123, 157, 0.18)` ring; disabled falls back to the inset fill. |
-| Status fills | Ready pine `#1F7A70` on `#E6F4F2`; attention ochre `#8A6414` on `#FBF3DF`; error vermilion `#C22A38` on `#FDECEE`. |
+| Status fills | Ready pine `#1F7A70` on `#E6F4F2`; attention ochre `#8A6414` on `#FBF3DF`; error deep crimson `#9E1B32` on `#FCF2F3`. |
 | Shadows | None at rest. Only two exceptions: card hover `0 2px 8px rgba(26, 26, 46, 0.06)` and dialogs `0 12px 32px rgba(26, 26, 46, 0.14)`. |
 | Motion | 150 ms ease transitions on colour, border, and shadow only — no translation or scaling. Naive's built-in 300 ms colour transitions are shortened to 150 ms as well. Under `prefers-reduced-motion` every transition and animation drops to 0.01 ms, including Naive's own component transitions and the management page's keyframes. |
 
@@ -113,7 +114,11 @@ On top of the F-pattern baseline, the control panel adds these refinements:
 | Swatches and skeletons | The colour picker matches neighbouring controls at `--pgl-control-height` (36 px, 48 px on touch); loading skeletons mirror the real card grid (7:5 for lighting, keyboard card plus two columns for calibration) so the first paint does not jump. |
 | Scrollbars | Native scroll containers (page, sidebar, keyboard strip) use thin `--pgl-control-border` scrollbars, the same token as Naive's own scrollbars. |
 | Button groups | Adjacent actions for one step share an `NButtonGroup` (previous/next/restore auto LED and preview/apply-and-test-next in per-key calibration; pick-key/remove in a segment row): borders and radii join and spacing tightens, while narrow cards can still wrap. |
-| Save receipt | A successful save shows a 2.2 s toast at the top of the page (white, cool shadow, pine icon, 13 px). Screen readers hear the save bar's `role="status"` instead, so the toast is not announced twice. |
+| Save receipt | A successful save shows a 3 s toast at the top of the page (white, cool shadow, pine icon, 13 px); the management page's inline notice also clears after 3 s. Screen readers hear the save bar's `role="status"` instead, so the toast is not announced twice. |
+| Leave confirmation | Both front ends use the styled dialog (Cancel focused by default, Esc closes, names the action and object) rather than a native `window.confirm`, whose buttons follow the browser language. |
+| Performance mode | Recording & library opens with song selection, play/follow and recording only; follow setup, note preview, A/B markers, tempo/loop and presets sit inside one collapsed "Practice settings and note preview" disclosure so advanced tools do not compete with the main path. |
+| Disabled reasons | The management page keeps one `DISABLED_REASONS` condition-to-message catalogue. `setDisabled()` writes `data-disabled-reason`, tooltip `title` and `aria-description`, and feeds the visible playback guidance line, so every unblock condition is translatable and testable. |
+| Chart screen-reader summary | The note chart and waterfall are canvases, so a `role="status"` text summary gives duration, note count, pitch range and A/B range, the canvases carry `aria-description`, and point-setting button `aria-label`s include the current time. |
 
 ## Components and feedback
 
@@ -124,7 +129,7 @@ On top of the F-pattern baseline, the control panel adds these refinements:
 | Collapsible sections | Keep headings clear. First-use actions are directly reachable; diagnostics and advanced effects expand on demand. Expanded content gets spacing; collapsed content takes no blank space. |
 | Form help | Stay next to the control. Explain current state and the next action; longer background explanations move behind the info icon beside the control. Keep the action position while running; local feedback appears near its source. |
 | Save bar | **Revert changes** left, **Save settings** right. Lighting and calibration show save state. The management page shows a save bar on the relevant page when a device preview is pending. Status can wrap and content can scroll above the bar. |
-| Confirmation dialog | Name the action and object; order is Cancel, Confirm. Management dialogs focus Cancel and support Esc. Destructive actions are red and keep an explicit label. |
+| Confirmation dialog | Name the action and object; order is Cancel, Confirm. Management dialogs focus Cancel and support Esc. Destructive confirmations use solid deep crimson without a cross icon and keep an explicit label. |
 | Progress | Upload follows bytes sent by the browser and shows restart only after the device confirms verification. Playback time stays visible, and screen-reader status announces stage changes. |
 
 ## Page acceptance
@@ -132,10 +137,12 @@ On top of the F-pattern baseline, the control panel adds these refinements:
 | Page | Interaction and state |
 | --- | --- |
 | Lighting | Expand sections and advanced effects, switch colors, preview, and preview standby. Verify preview can be closed and failures can be retried. |
-| Calibration | Overall and per-key calibration, segment entry, full-key preview, and RGB tests. Check keyboard/control relationships; on phones only the piano area may scroll horizontally. |
+| Calibration | A four-step strip (strip parameters / full-key preview / per-key fixes (optional) / apply and save) shows current and finished state; activating a step moves focus to its section. Overall and per-key calibration, segment entry, full-key preview, and RGB tests. Check keyboard/control relationships; on phones only the piano area may scroll horizontally. |
 | Presets & pedals | Preview, add/remove custom presets, save, and revert. Persisted presets can join pedal scenes. Imported scenes are inspected before saving with lighting settings. |
-| Recording & library | Initial load, empty library, load errors and retry, playback, follow, finish, and retry. Check A/B feedback, measure validation, and review markers, and verify controls with scrolling or long titles. |
+| Recording & library | Initial load, empty library, load errors and retry, playback, follow, finish, and retry. Confirm the default performance mode keeps practice settings collapsed; when expanded, check A/B feedback, measure validation, review markers and the chart text summary, plus controls with scrolling or long titles. |
 | Connections | Piano card combines USB, iPad Bluetooth, and practice hints; the strip is a separate card with driver state, confirmed by full-key preview in Calibration; Wi-Fi is separate. Check USB pause/retry, Wi-Fi scan/save/reconnect/forget, offline/error text, and actual disabled controls. Free-play applies to preview; saving writes to the device. |
-| Device & backup | Import, preview, save, revert, and restore-defaults preview. Firmware flow: file, confirm, upload, wait for write/verify, restart, and failure. Selected filenames may wrap; choose/install stay on one row when space allows. |
+| Device & backup | The first-time setup checklist derives from the device snapshot (piano and strip ready, saved strip parameters, optional per-key fixes, saved and tested lights) with no extra backend fields. Import, preview, save, revert, and restore-defaults preview. Firmware flow: file, confirm, upload, wait for write/verify, restart, and failure. Selected filenames may wrap; choose/install stay on one row when space allows. |
 
 Visual acceptance covers 320, 390, 768, 1024, and 1280 px, plus short landscape and the Light, Dark, and System combinations. Check page headings, overflow, download/upload grouping, and save bars first, then keyboard order, focus, disabled, running, and failure states. Verify embedded pages with `make check-all`; device writes, restarts, and LED timing require hardware acceptance.
+
+Dark-mode review follows three layers — tokens, contrast, components. `web/control-panel/tests/ui-theme.test.ts` and `tests/web/management.test.cjs` enforce the automated baseline: every visual token has a dark value, body/control/status text clears 4.5:1 against its real surface, control boundaries clear 3:1, danger stays distinct from the primary CTA, and prose stays 16 px / 1.7. Manual review still covers Naive overlays (select menus, dialogs, alerts, info popovers) on Lighting, Calibration, Recording & library, and Device & backup, plus left/right hand colours in dark note charts (graphical mark contrast depends on user colours, with the text summary as the screen-reader fallback).

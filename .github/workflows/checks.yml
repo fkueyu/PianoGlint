@@ -1,0 +1,31 @@
+# Minimal continuous verification: host firmware tests, management page tests,
+# schema/route/budget/asset contracts, and the control panel build/lint/tests.
+# The ESP32 firmware image is intentionally compiled locally because it needs
+# the Arduino IDE's arduino-cli and board core, and must be flashed on real
+# hardware to verify boot and LED timing.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: Firmware host tests, management tests, and contracts
+        run: make test check-all
+      - name: Control panel lint, typecheck, tests and build
+        run: make web
+      - name: Embedded page headers match sources
+        run: make check-assets
