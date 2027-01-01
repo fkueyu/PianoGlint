@@ -9,6 +9,18 @@ All notable PianoGlint changes are recorded here, following [Keep a Changelog](h
 - **Firmware**: `<build-date>.<build-number>`, for example `20261124.025`. It is written by `make firmware` and shown on the device page and OTA screen.
 - **Control panel**: shipped embedded with the firmware; the package version is in `web/control-panel/package.json`.
 
+## [0.5.1] - 2027-01-01
+
+### Removed
+
+- Removed the 0.5.0 first-run setup checklist on the Device page, the four-step progress strip on the Calibration page, and the numbered step list for local firmware installation: they repackaged existing device state and form actions as a wizard without adding information. Also dropped the static "settings saved to" row, the redundant static practice-drawer subtitle, and the narrow-screen "Go to library" jump.
+- Management-panel descriptions are no longer hidden behind ⓘ popovers; removed the now-unused `web/management/hints.js` and its popover styles.
+
+### Changed
+
+- Recording length limit (5 minutes), custom preset cap (4), and pedal scene description now stay visible so constraints never require an extra click; narrow screens keep only the "Go to recording" jump, matching the interface specification.
+- Updated the Chinese and English interface-design documents and embedded pages; the management page's embedded gzip dropped by about 1.6 KB in both languages.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added

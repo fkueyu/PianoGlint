@@ -56,7 +56,7 @@
 <a id="nav-device" data-icon="device" data-page="device" href="#device">设备与备份</a></nav><div class="sidebottom"><span class="connectiondot" id="onlineDot"></span><span id="onlineText" role="status">正在连接</span><span class="side-actions"><button class="lang-toggle" type="button" data-language-toggle aria-label="Switch to English" title="English interface">EN</button><button class="theme-toggle" type="button" data-theme-toggle data-theme-mode="system" aria-label="主题：跟随系统（点击切换）" title="主题：跟随系统，点击切换（跟随系统 → 浅色 → 深色）"><span class="theme-icon" aria-hidden="true"></span></button></span></div></aside>
 <main class="app-main" id="mainContent"><header class="page-heading"><h1 id="pageTitle" tabindex="-1" hidden></h1></header>
 <section id="practice" hidden aria-labelledby="nav-practice">
-<div class="practice-jumps" role="group" aria-label="前往本页分区"><button class="btn quiet" id="goToLibrary" type="button">前往曲库</button><button class="btn quiet" id="goToRecorder" type="button">前往录音</button></div>
+<div class="practice-jumps"><button class="btn quiet" id="goToRecorder" type="button">前往录音</button></div>
 <div class="music-desk">
 <div class="panel" id="libraryPanel" hidden>
 <div class="panelhead">
@@ -91,7 +91,7 @@
 <progress class="timeline" id="libraryProgress" aria-label="曲目进度" hidden></progress>
 </div>
 <details class="practice-mode-drawer" id="practiceDetails">
-<summary>练习设置与音符预览 <span class="library-summary">跟弹方式、A/B 循环与音符图</span></summary>
+<summary>练习设置与音符预览</summary>
 <section class="library-follow-setup" aria-labelledby="libraryFollowTitle">
 <h3 id="libraryFollowTitle">跟弹设置</h3>
 <div class="fields">
@@ -244,7 +244,7 @@
 </details>
 </div>
 <div class="panel" id="recorder">
-<div class="panelhead"><div><h2 id="recorderTitle" tabindex="-1">演奏录音</h2><p class="hint" data-info-hint>记录钢琴按键、延音踏板和 App 试听（MIDI），结束时可保存到曲库。每段最多 5 分钟，密集演奏可能提前录满。</p></div></div>
+<div class="panelhead"><div><h2 id="recorderTitle" tabindex="-1">演奏录音</h2><p class="hint">记录钢琴按键、延音踏板和 App 试听（MIDI），结束时可保存到曲库。每段最多 5 分钟，密集演奏可能提前录满。</p></div></div>
 <p class="hint" id="recordStatus" role="status">正在读取录音状态…</p>
 <div class="actions">
 <button class="btn primary" id="recordStart" disabled>开始录音</button>
@@ -257,7 +257,7 @@
 
 <section id="scenes" aria-labelledby="nav-scenes" hidden>
 <div class="panel">
-<div class="panelhead"><div><h2 id="lightPresets" tabindex="-1">灯光预设</h2><p class="hint" data-info-hint>选一组内置渐变，试亮后可以保存。最多可收藏 4 组自定义预设。</p></div></div>
+<div class="panelhead"><div><h2 id="lightPresets" tabindex="-1">灯光预设</h2><p class="hint">选一组内置渐变，试亮后可以保存。最多可收藏 4 组自定义预设。</p></div></div>
 <div class="preset-palette">
 <div class="presets" id="presets"></div>
 <button class="btn" id="testPreset" disabled>试亮配色</button>
@@ -267,7 +267,7 @@
 <div class="field"><label for="presetName">新预设名称</label><input id="presetName" type="text" maxlength="20" autocomplete="off" aria-describedby="presetNameHint" placeholder="例如 夜间练琴"><p class="hint" id="presetNameHint"></p><div class="actions"><button class="btn" id="storePreset" disabled>加入预设</button></div></div>
 </div></div>
 <div class="panel" id="scenePanel" hidden>
-<div class="panelhead"><div><h2>踏板灯光场景</h2><p class="hint" data-info-hint>每组可保存一套踏板和预设顺序。选择一组后，用踏板轮换该组预设。</p></div><button class="btn" id="sceneAdd" disabled>新建场景组</button></div>
+<div class="panelhead"><div><h2>踏板灯光场景</h2><p class="hint">每组可保存一套踏板和预设顺序。选择一组后，用踏板轮换该组预设。</p></div><button class="btn" id="sceneAdd" disabled>新建场景组</button></div>
 <div class="field"><label for="sceneGroup">场景组</label><select id="sceneGroup" disabled></select></div>
 <div class="fields panel-note scene-group-fields">
 <div class="field"><label for="sceneGroupName">组名</label><input type="text" id="sceneGroupName" maxlength="20" autocomplete="off" disabled></div>

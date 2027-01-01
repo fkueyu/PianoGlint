@@ -664,7 +664,6 @@ function promptsOnLeave(){
   delete state.slot;
   await vm.runInContext('status()',context);await settle();
   assert.equal(ids.firmwareCurrentVersion.textContent,'当前 20261123.001');
-  assert.equal(ids.firmwareSelectStep.attrs['aria-current'],'step');
   assert.equal(ids.firmwareChooseFile.disabled,false);
   assert.equal(ids.firmwareInstall.disabled,true);
   let pickerOpened=false;
@@ -680,7 +679,6 @@ function promptsOnLeave(){
   assert.equal(ids.firmwareChooseFile.textContent,'更换文件');
   assert.match(ids.firmwareFileInfo.textContent,/piano_glint-20261123\.002\.bin/);
   assert.match(ids.firmwareFileInfo.textContent,/待安装版本 20261123\.002/);
-  assert.equal(ids.firmwareInstallStep.attrs['aria-current'],'step');
   state.firmware_max_bytes=0;
   await vm.runInContext('status()',context);
   assert.equal(ids.firmwareInstall.disabled,true);
@@ -709,7 +707,6 @@ function promptsOnLeave(){
   assert.equal(promptsOnLeave(),false);
   firmwareUploadFailure=false;
   const installation=ids.firmwareInstall.click();await settle();
-  assert.equal(ids.firmwareInstallStep.attrs['aria-current'],'step');
   assert.equal(ids.firmwareChooseFile.disabled,true);
   assert.equal(ids.firmwareInstall.disabled,true);
   assert.equal(calls.findLast(call=>call.path==='/api/firmware/prepare').value.size,image.size);
@@ -760,28 +757,6 @@ function promptsOnLeave(){
  await ids.ledTest.onclick();
  assert.deepEqual(calls.at(-1).value,{test:true});
  assert.match(ids.message.textContent,/已开始试亮/);
- // First-run checklist derives every step from the device snapshot. The
- // harness builds nodes by ID, so attach the production checklist rows.
- const steps=[...html.matchAll(/<li data-step="(\w+)"([^>]*)>/g)].map(([,step,attrs])=>{
-  const li=new Node('li');li.dataset.step=step;
-  if(/\bdata-optional="true"/.test(attrs))li.dataset.optional='true';
-  const mark=new Node('span');mark.className='startup-mark';
-  const badge=new Node('span');badge.className='startup-badge';
-  li.append(mark,badge);ids.startupSteps.appendChild(li);return li;
- });
- ids.startupGuide.appendChild(ids.startupSteps);
- assert.equal(steps.length,4);
- vm.runInContext("config.note_map={};lastState={...lastState,piano_ready:false,led_ready:false,settings_source:'defaults'};backendDirty=false;renderStartupGuide()",context);
- assert.equal(steps[0].dataset.state,'todo');
- assert.equal(steps[0].getAttribute('aria-current'),'step');
- assert.equal(steps[2].dataset.state,'optional');
- assert.match(ids.startupSummary.textContent,/0\s*\/\s*3/);
- vm.runInContext("config.note_map={60:10};lastState={...lastState,piano_ready:true,led_ready:true,settings_source:'saved'};backendDirty=false;renderStartupGuide()",context);
- assert.equal(steps[0].dataset.state,'done');
- assert.equal(steps[2].dataset.state,'done');
- assert.equal(steps[3].dataset.state,'done');
- assert.equal(ids.startupGuide.hidden,false);
- assert(!/待完成/.test(steps.map(row=>row.querySelector('.startup-badge').textContent).join('')));
  // Performance mode keeps follow setup, charts and loop tools behind one
  // collapsed disclosure; the English page translates its title too.
  assert(html.includes('id="practiceDetails"'));

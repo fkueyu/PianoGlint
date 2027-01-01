@@ -68,27 +68,6 @@ p.action-feedback:empty,[role=status].hint:empty{display:none}
 .panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:var(--pgl-card-gap)}
 .panelhead p,.panel>p{margin-top:var(--pgl-hint-gap);font-size:var(--pgl-text-sm);line-height:1.55}
 .panelhead h2{font-size:var(--pgl-text-title)}
-/* A panel description marked data-info-hint moves beside its heading behind
-   the shared info button; the popover is fixed so panels never clip it. */
-.info-hint-host{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.info-hint-wrap{display:inline-flex;align-items:center}
-.hint-popover{
- position:fixed;
- z-index:40;
- width:max-content;
- max-width:min(320px,calc(100vw - 16px));
- padding:10px 12px;
- border:1px solid var(--pgl-card-border);
- border-radius:var(--pgl-radius-md);
- background:var(--pgl-surface);
- box-shadow:var(--pgl-shadow-popover);
- color:var(--pgl-text);
- font-size:var(--pgl-text-sm);
- font-weight:400;
- line-height:1.55;
- letter-spacing:normal;
-}
-
 /* Preset chips follow the control height and keep a real text color so
    disabled labels stay legible in the dark theme too. */
 .presets{display:flex;gap:var(--pgl-action-gap);flex-wrap:wrap;margin-bottom:var(--pgl-space-5)}

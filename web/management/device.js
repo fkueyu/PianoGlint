@@ -142,9 +142,6 @@ function syncFirmwareUpdate(){
  setText('firmwareFileInfo',file?[file.name,version?t('待安装版本 ')+version[1]:'',(file.size/1048576).toFixed(2)+' MiB'].filter(Boolean).join(' · '):'');
  $('firmwareInstall').disabled=input.disabled||!file||!!fileError||!(capacity>0)||busy;
  const updating=firmwareUpdating();
- const installStep=updating||Boolean(file&&!fileError&&capacity>0);
- $('firmwareSelectStep').setAttribute('aria-current',installStep?'false':'step');
- $('firmwareInstallStep').setAttribute('aria-current',installStep?'step':'false');
  $('firmwareStatus').dataset.state=!updating&&(fileError||firmwareError)?'error':firmwareStage;
  if(!updating){
   const message=!available?t('页面会话已失效，请刷新后再试。'):
@@ -309,25 +306,3 @@ $('wifiOff').onclick=async()=>{
   notice(t('配置服务已关闭，蓝牙练琴继续。重启设备可重新访问。'));
  });
 };
-
-// First-run checklist derived from the device snapshot: no extra API or
-// persisted flag, so the list stays accurate after backup restore or reset.
-function renderStartupGuide(){
- const guide=$('startupGuide');
- if(!guide||!config)return;
- const ready=Boolean(lastState?.piano_ready&&lastState?.led_ready);
- const saved=Boolean(lastState?.settings_source&&lastState.settings_source!=='defaults');
- const states={connect:ready,strip:saved,keys:Object.keys(config.note_map||{}).length>0,save:saved&&!backendDirty};
- let firstTodo='';
- for(const item of guide.querySelectorAll('[data-step]')){
-  const key=item.dataset.step,done=Boolean(states[key]),optional=item.dataset.optional==='true';
-  item.dataset.state=done?'done':optional?'optional':'todo';
-  item.querySelector('.startup-mark').textContent=done?'✓':optional?'·':'○';
-  const source=done?'已完成':optional?'按需':'待完成',badge=item.querySelector('.startup-badge');
-  badge.dataset.i18nText=source;badge.textContent=t(source);
-  if(!done&&!optional&&!firstTodo)firstTodo=key;
-  if(firstTodo===key)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
- }
- setText('startupSummary',t('已完成 ')+['connect','strip','save'].filter(key=>states[key]).length+t(' / 3 项必做'));
- guide.hidden=false;
-}

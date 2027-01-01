@@ -30,12 +30,6 @@
   gap: 12px;
 }
 
-.device-facts > div + div {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
-}
-
 .device-facts dt {
   color: var(--muted);
 }
@@ -92,51 +86,6 @@
   font-size: var(--pgl-text-xs);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-}
-
-.firmware-steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 264px), 1fr));
-  gap: var(--pgl-space-3);
-  margin: var(--pgl-action-gap) 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: firmware-step;
-}
-
-.firmware-steps > li {
-  counter-increment: firmware-step;
-  padding: 12px;
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--pgl-radius-md);
-}
-
-.firmware-steps > [aria-current="step"] {
-  border-color: var(--accent);
-  background: var(--inset);
-}
-
-.firmware-steps h3 {
-  margin: 0 0 8px;
-  font-size: 14px;
-}
-
-.firmware-steps h3::before {
-  content: counter(firmware-step);
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-inline-end: 7px;
-  border-radius: 50%;
-  background: var(--inset);
-  font-size: var(--pgl-text-xs);
-}
-
-.firmware-steps [aria-current="step"] h3::before {
-  color: var(--pgl-on-action);
-  background: var(--accent);
 }
 
 .firmware-file-actions {
@@ -447,65 +396,4 @@
   .firmware-online-head {
     flex-direction: column;
   }
-}
-
-/* First-run checklist: F-pattern rows, status badge, no decoration. */
-.startup-card .panelhead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--pgl-space-3);
-  flex-wrap: wrap;
-}
-.startup-summary {
-  font-size: var(--pgl-text-sm);
-  color: var(--good);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.startup-steps {
-  list-style: none;
-  margin: var(--pgl-space-4) 0 0;
-  padding: 0;
-  display: grid;
-  gap: var(--pgl-hint-gap);
-}
-.startup-steps > li {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: var(--pgl-space-3);
-  padding: var(--pgl-space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--pgl-radius-md);
-  background: var(--pgl-surface);
-}
-.startup-steps > li[aria-current="step"] {
-  border-left: 2px solid var(--pgl-vermilion);
-  padding-left: calc(var(--pgl-space-3) - 1px);
-}
-.startup-steps > li[data-state="done"] { background: var(--pgl-success-fill); border-color: var(--pgl-success-border); }
-.startup-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--control);
-  border-radius: var(--pgl-radius-sm);
-  font-size: var(--pgl-text-sm);
-  color: var(--muted);
-}
-.startup-steps > li[data-state="done"] .startup-mark { color: var(--good); border-color: var(--good); }
-.startup-body strong { font-size: var(--pgl-text-body); font-weight: 600; color: var(--ink); }
-.startup-body .hint { margin-top: 2px; }
-.startup-badge {
-  font-size: var(--pgl-text-xs);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.startup-steps > li[data-state="done"] .startup-badge { color: var(--good); font-weight: 600; }
-.startup-steps > li a { font-size: var(--pgl-text-sm); white-space: nowrap; }
-@media (max-width: 680px) {
-  .startup-steps > li { grid-template-columns: 20px minmax(0, 1fr) auto; }
-  .startup-steps > li a { grid-column: 2 / -1; }
 }

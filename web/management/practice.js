@@ -1,9 +1,7 @@
-for(const [button,heading] of [['goToLibrary','libraryTitle'],['goToRecorder','recorderTitle']]){
- $(button).onclick=()=>{
-  $(heading).focus({preventScroll:true});
-  $(heading).scrollIntoView({block:'start'});
- };
-}
+$('goToRecorder').onclick=()=>{
+ $('recorderTitle').focus({preventScroll:true});
+ $('recorderTitle').scrollIntoView({block:'start'});
+};
 let recording=null,recordPending=false,recordRevision=0;
 function renderRecording(){
  renderLibraryBackup();

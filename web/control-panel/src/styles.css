@@ -122,57 +122,6 @@ body .n-base-select-menu .n-base-select-option--selected .n-base-select-option__
 /* One card rhythm for every page: 20px inset, 16px between title and body,
    no header rule. Card titles get a little extra room above so they never
    crowd the top edge; the management panels mirror the inset and gap. */
-/* Four-step calibration progress: flat hairline row, vermilion current marker,
-   pine check for finished steps; click jumps focus to the matching section. */
-.calibration-steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  margin-bottom: var(--pgl-section-gap);
-  border: 1px solid var(--pgl-card-border);
-  border-radius: var(--pgl-radius-md);
-  background: var(--pgl-surface);
-  overflow: hidden;
-}
-.calibration-step {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--pgl-control-height);
-  padding: 0 var(--pgl-space-3);
-  border: 0;
-  border-right: 1px solid var(--pgl-divider);
-  background: transparent;
-  color: var(--pgl-muted);
-  font: inherit;
-  font-size: var(--pgl-text-body);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color .15s ease, color .15s ease;
-}
-.calibration-step:last-child { border-right: 0 }
-.calibration-step:hover { background: var(--pgl-inset); color: var(--pgl-ink) }
-.calibration-step[data-state="current"] { color: var(--pgl-ink); font-weight: 600; box-shadow: inset 0 -2px var(--pgl-vermilion) }
-.calibration-step[data-state="done"] { color: var(--pgl-success) }
-.step-index {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--pgl-control-border);
-  border-radius: var(--pgl-radius-sm);
-  font-size: var(--pgl-text-xs);
-  font-variant-numeric: tabular-nums;
-}
-.calibration-step[data-state="current"] .step-index { border-color: var(--pgl-vermilion); color: var(--pgl-vermilion) }
-.calibration-step[data-state="done"] .step-index { border-color: var(--pgl-success); color: var(--pgl-success) }
-@media (max-width: 680px) {
-  .calibration-steps { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .calibration-step:nth-child(2) { border-right: 0 }
-  .calibration-step:nth-child(-n+2) { border-bottom: 1px solid var(--pgl-divider) }
-}
-
 .keyboard-card { margin-bottom: var(--pgl-section-gap) }
 .keyboard-card .n-card-header, .editor .n-card-header { padding-bottom: var(--pgl-card-gap) }
 .keyboard-heading, .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px }

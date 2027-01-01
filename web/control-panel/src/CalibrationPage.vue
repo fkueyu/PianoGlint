@@ -115,31 +115,6 @@ function cleanAutomaticOverrides() {
   notice.value = count ? '已清理 ' + count + ' 个自动值，保存设置后生效。' : '没有需要清理的自动值。'
 }
 
-// A four-step progress strip makes the calibration sequence visible without
-// adding a wizard or hiding any controls. Completion is derived from the same
-// state as the save bar, so it never claims work the device has not accepted.
-const calibrationSteps = computed(() => {
-  const overrides = Object.keys(mapping.value?.note_map ?? {}).length
-  const states = [
-    { key: 'params', label: '整体参数', target: '#overall-title', done: layoutActive.value || dirty.value || localDirty.value },
-    { key: 'preview', label: '全键预览', target: '.piano-key[tabindex="0"]', done: layoutActive.value || overrides > 0 },
-    { key: 'keys', label: '逐键修正（按需）', target: '#single-title', done: overrides > 0 },
-    { key: 'save', label: '应用并保存', target: '.save-bar .n-button--primary-type', done: initialized.value && !dirty.value },
-  ]
-  let firstTodo = ''
-  return states.map(step => {
-    if (!step.done && !firstTodo) firstTodo = step.key
-    return { ...step, current: step.key === firstTodo }
-  })
-})
-
-function focusStep(target: string) {
-  const el = document.querySelector<HTMLElement>(target)
-  if (!el) return
-  el.scrollIntoView({ block: 'center' })
-  el.focus({ preventScroll: true })
-}
-
 function adjacentKey(step: number) {
   const allowed = targetNotes.value
   const index = allowed.indexOf(selectedNote.value)
@@ -209,14 +184,6 @@ async function saveSettings() {
     </div>
 
     <NAlert v-if="error" class="page-feedback" :title="t(error)" type="error" show-icon :closable="false" />
-    <nav v-if="mapping" class="calibration-steps" :aria-label="t('校准步骤')">
-      <button v-for="(step, index) in calibrationSteps" :key="step.key" type="button" class="calibration-step"
-        :data-state="step.done ? 'done' : step.current ? 'current' : 'todo'"
-        :aria-current="step.current ? 'step' : undefined" @click="focusStep(step.target)">
-        <span class="step-index" aria-hidden="true">{{ step.done ? '✓' : index + 1 }}</span>
-        <span>{{ t(step.label) }}</span>
-      </button>
-    </nav>
     <NCard v-if="mapping" class="keyboard-card" :aria-label="t('琴键预览')">
       <template #header>
         <div class="keyboard-heading">

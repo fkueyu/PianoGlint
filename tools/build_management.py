@@ -18,7 +18,7 @@ THEME_MODE = ROOT / "web/shared/theme-mode.js"
 UI_LANGUAGE = ROOT / "web/shared/ui-language.js"
 SCRIPTS = [THEME_MODE, UI_LANGUAGE, *[ROOT / "web/management" / name for name in (
     "qr.js", "index.js", "device.js", "presets.js", "connection.js", "library.js", "scenes.js", "monitor.js",
-    "practice.js", "panels.js", "hints.js",
+    "practice.js", "panels.js",
 )]]
 MAST = ROOT / "web/shared/mast.css"
 ENDPOINTS = ROOT / "web/shared/endpoints.ts"

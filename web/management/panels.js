@@ -9,7 +9,6 @@ function syncPanels(){
  }
  readScenes();
  syncMonitor();
- renderStartupGuide();
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)clearLibraryClicks();
